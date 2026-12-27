@@ -4,4 +4,4 @@ DNA fusion calculator, Digipedia, DNA planner and route/skill calculators for th
 
 Single static page: open `index.html` or host it on any static site. Languages: English, Português (BR), Español, Bahasa Indonesia.
 
-Data follows the mod, not the base game ([patch notes](https://dw2o.cc/patches/)). Digimon art: [Digimon Wiki](https://digimon.fandom.com/).
+Data follows the mod, not the base game (main source: [DW2OGuides](https://adeptzeno1.github.io/DW2OGuides/); cross-checked with the [patch notes](https://dw2o.cc/patches/) up to 2.2.5). Digimon art: [Digimon Wiki](https://digimon.fandom.com/).
