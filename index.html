@@ -57,15 +57,15 @@ ol.tpf{max-height:none;overflow:visible;margin:.25rem 0 .75rem;padding-left:1.75
 .tpl{max-height:none!important;overflow:visible!important;list-style:none;margin:.25rem 0 .5rem .25rem;padding:0 0 0 .75rem;border-left:2px solid var(--bd)}.tpl li{padding:.25rem 0}
 .svr{display:flex;gap:.5rem;align-items:flex-start;padding:.25rem .25rem;cursor:pointer}.svr input{width:1.4rem;height:1.4rem;min-width:0;padding:0;flex:0 0 1.4rem;margin:.1rem 0 0;accent-color:var(--gd)}.svr.dn span.svt{text-decoration:line-through;opacity:.55}.svr.nx{border-left:3px solid var(--gd);background:var(--hdr)}.svp{height:.5rem;background:var(--in);margin:.4rem 0}.svp i{display:block;height:100%;background:var(--gd)}.svrow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.375rem 0}.svrow input{flex:1 1 12rem;min-width:0}
 .sko{display:flex;gap:.5rem;align-items:center;margin:0 0 .75rem}.sko label{display:flex;gap:.5rem;align-items:center}.sko select{background:var(--bg2);color:var(--tx);border:1px solid var(--bd);border-bottom:2px solid var(--gd);padding:.25rem .5rem;color-scheme:dark}select option{background:#1b2422;color:#eceff1}select option:checked{background:#f2b632;color:#0b0f10}.sko #skd{min-width:0;padding:.25rem .625rem;border-radius:999px}
-[hidden]{display:none!important}.two .side>input:first-child{width:100%}.res{min-width:0}.rhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1rem;margin:.5rem 0}.rhd p,.rhd .sko{margin:0}
+[hidden]{display:none!important}.rfh{display:none}.two .side>input:first-child{width:100%}.res{min-width:0}.rhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1rem;margin:.5rem 0}.rhd p,.rhd .sko{margin:0}
 /* Wide screens: the root font grows with the window, so from 1280px up the page is always 80rem wide. */
 @media(min-width:1100px){body{background-attachment:fixed}main,#dv{max-width:125rem;padding:1rem 1.5rem 2rem}
 .top{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:1rem;border-bottom:1px solid var(--bd)}.top h1{border:0;margin:0;font-size:2.25rem}.lg{margin:0}
 .c{margin:1rem 0}
-#lab:not([hidden]),#fr:not([hidden]),#pl:not([hidden]),#sv:not([hidden]),#wk:not([hidden]),#cr:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.25rem;align-items:start}
+#lab:not([hidden]),.rfr,#pl:not([hidden]),#sv:not([hidden]),#wk:not([hidden]),#cr:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.25rem;align-items:start}
 #lab:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}#lab .c{min-height:16rem}
 #cr:not([hidden]){grid-template-columns:minmax(0,25rem) minmax(0,1fr)}#wk:not([hidden]){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}#cr>.c:first-child{position:sticky;top:.75rem}#wk .c{height:calc(100% - 2rem)}
-#fr>.tb{margin-top:1rem}.rfp{grid-template-columns:1fr 1fr 1.6fr 2.4fr;gap:.75rem 1.5rem}#fr>.tb,#fr>.rfp,#tpc,#svs{grid-column:1/-1}
+#fr:not([hidden]){display:grid;grid-template-columns:21rem minmax(0,1fr);gap:1.25rem;align-items:start}.rfs{position:sticky;top:.75rem;margin-top:1rem;max-height:calc(100vh - 1.5rem);overflow-y:auto;scrollbar-width:thin}.rfs .tb{display:none}#rfp{display:grid!important;grid-template-columns:minmax(0,1fr);margin:0;padding:1rem;background:var(--card);border-width:1px 0 0}#rfp .rfh{display:flex;margin-bottom:0}#tpc,#svs{grid-column:1/-1}
 .two{display:grid;grid-template-columns:21rem minmax(0,1fr);gap:1.5rem;align-items:start}.side{position:sticky;top:.75rem;max-height:calc(100vh - 1.5rem);overflow-y:auto;scrollbar-width:thin;padding-right:.5rem}
 .side select{flex:1}.side label{display:flex;align-items:center;gap:.5rem;width:100%}
 .res>p:first-child,.res>.rhd{margin-top:0}.res .dsh:first-child{margin-top:0}
@@ -99,15 +99,15 @@ ul{max-height:65vh}.kv{grid-template-columns:7.5rem 1fr}}
 <textarea id="svt" rows="4" style="width:100%;margin-top:.5rem" placeholder="Backup text appears here. To restore, paste a backup here."></textarea>
 <div class="row" style="margin-top:.5rem"><button type="button" id="svi">Import routes</button></div><p id="svm" class="mu"></p></section><section class="c" id="svs" hidden><div id="svd"></div></section></div>
 <div id="fr" hidden>
-<div class="tb"><span class="seg"><button type="button" id="rft" aria-expanded="false">Route filters <span id="rfc"></span> ▾</button></span></div>
-<div id="rfp" class="rfp" hidden><div class="fg"><div class="mu">DP requirements</div><span class="seg" id="dpm"><button type="button" data-v="0" class="on">Ignore DP</button><button type="button" data-v="1">Use DP</button></span>
+<div class="rfs"><div class="tb"><span class="seg"><button type="button" id="rft" aria-expanded="false">Route filters <span id="rfc"></span> ▾</button></span></div>
+<div id="rfp" class="rfp" hidden><h2 class="rfh">Route filters</h2><div class="fg"><div class="mu">DP requirements</div><span class="seg" id="dpm"><button type="button" data-v="0" class="on">Ignore DP</button><button type="button" data-v="1">Use DP</button></span>
 <span id="dpo" hidden class="row"><label class="mu">Start DP <input id="dp0" type="number" min="0" max="21" value="0" style="width:4.5rem"></label><label class="mu">Partner DP <input id="dpp" type="number" min="0" max="21" value="0" style="width:4.5rem"></label></span></div><div class="fg"><div class="mu">Stage used in fusions</div><span class="seg" id="alw"><button type="button" data-s="1" class="on">Champion</button><button type="button" data-s="2" class="on">Ultimate</button><button type="button" data-s="3" class="on">Mega</button></span></div>
 <div class="fg"><div class="mu">Don't use these Digimon</div><div class="row"><input id="exi" placeholder="Digimon name"><button id="exa" type="button">Exclude</button></div><div id="exc" class="chips"></div></div>
 <div class="fg"><div class="mu">My Digimon</div><p class="mu">Add the Digimon you own, with their DP and the skills they know. Routes can then use only them as fusion partners.</p>
 <div class="row"><input id="myn" placeholder="Digimon name"><label class="mu">DP <input id="myd" type="number" min="0" max="21" value="0" style="width:4.5rem"></label><button id="mya" type="button">Add Digimon</button></div>
 <div class="row" style="margin-top:.5rem"><input id="mys" placeholder="Skill it knows (optional)"></div><div id="myc" class="chips"></div><p id="mye" class="er"></p><div id="myl"></div>
 <span class="seg" id="onl"><button type="button" data-v="0" class="on">Any partner</button><button type="button" data-v="1">Only my Digimon as partners</button></span></div></div>
-<section class="c" id="tpc"><h2>Two parts, equal levels</h2>
+</div><div class="rfr"><section class="c" id="tpc"><h2>Two parts, equal levels</h2>
 <p class="mu">When on, every fusion in both calculators below joins two Digimon of the same level. Partners are built by their own fusions, so the route becomes a tree: two Digimon at the base level make one at the next level, two of those make the next, and so on.</p>
 <span class="seg" id="tpm"><button type="button" data-v="0" class="on">Off</button><button type="button" data-v="1">On</button></span>
 <div id="tpo" hidden style="margin-top:.5rem"><div class="row"><label class="mu"><span>Max Lv</span> <input id="tpl" type="number" min="1" max="99" value="13" style="width:4.5rem"></label><label class="mu"><span>Start DP</span> <input id="tpd" type="number" min="0" max="21" value="0" style="width:4.5rem"></label></div>
@@ -124,7 +124,7 @@ ul{max-height:65vh}.kv{grid-template-columns:7.5rem 1fr}}
 <div id="spc" class="chips"></div>
 <div class="row" style="margin-top:.5rem"><button id="spg" type="button">Build route</button></div>
 <div id="sko" class="out"></div><div id="spsl"></div></section>
-</div>
+</div></div>
 <div id="pl" hidden><section class="c"><h2>DNA Planner</h2>
 <p class="mu">Pick a starting Champion, Ultimate or Mega, then add fusions and digivolutions one step at a time to build your own route.</p>
 <div class="row"><input id="ps" placeholder="Start Digimon"><button id="pgo">Start route</button></div>
