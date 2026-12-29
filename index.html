@@ -440,7 +440,7 @@ document.addEventListener("mouseout",e=>{if(e.target.closest&&e.target.closest("
 document.addEventListener("click",()=>{PIC.style.display="none"},true);
 const skM=([s,m])=>m?`<span class="mu">${S(s)}</span>`:S(s);
 const skBy=(it,lb,f)=>SK_ST.map((n,g)=>{const x=it.filter(([s])=>skSt(s)===g);return x.length?`<div><span class="slk">${lb(n)}:</span> ${x.map(f).join(", ")}</div>`:""}).join("");
-const skL=(K,Q=[])=>`<div class="mu sl">${K.length?skBy(K,n=>n,skM):"<div><span>Learned:</span> –</div>"}${skBy(Q,n=>"Queued until "+n,skM)}</div>`,sk0=a=>(a||[]).map(s=>[s,0]);
+const skL=(K,Q=[])=>`<div class="mu sl">${K.length?skBy(K,n=>n,skM):"<div><span>Learned:</span> –</div>"}${skBy(Q,n=>n,skM)}</div>`,sk0=a=>(a||[]).map(s=>[s,0]);
 const S=s=>`<span class="sk${SKL[s]?" ty-"+esc(SKL[s][0]):""}" data-sk="${esc(s)}">${esc(s)}</span>`;
 const TIP=document.createElement("div");TIP.id="tip";document.body.appendChild(TIP);
 function tipShow(el){const s=el.dataset.sk,x=SKL[s];if(!x)return;
