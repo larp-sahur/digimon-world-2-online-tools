@@ -819,7 +819,7 @@ const tpGr=(R,d)=>(R.pr||[]).map(k=>{const g=(STAT[N[d][0]]||"")[k];return` <spa
 /* Consecutive steps with the same Max Lv and DP share a box; one color per generation, lowest first. */
 function gBox(st,row,wrap){const u=[...new Set(st.filter(x=>x.lv!==undefined).map(x=>x.lv*100+(x.dp||0)))].sort((a,b)=>a-b),ky=x=>x.lv===undefined?-1:x.lv*100+(x.dp||0);
 return(i,j)=>{let o="";while(i<j){let e=i;while(e<j&&ky(st[e])===ky(st[i]))e++;const h=wrap(st.slice(i,e).map((x,k)=>row(x,i+k)).join(""),i);o+=st[i].lv===undefined?h:`<div class="gbx lv${u.indexOf(ky(st[i]))%11}"><div class="gbh">${chInfo(st[i].lv,st[i].dp||0)}</div>${h}</div>`;i=e}return o}}
-function tpFlat(R,h,ri){const st=tpSteps(R,h,0,[],""),bx=gBox(st,x=>{const t=x.act==="Fuse"?`<span>Fuse</span> ${lab(x.a)} <span class="pls">+</span> ${lab(x.b2)} <span class="mu">→</span> ${lab(x.r)}`:x.act==="Digivolve"?`<span>Digivolve</span> ${lab(x.a)} <span class="mu">→</span> ${lab(x.r)}`:(x.act==="Start"?'<span>Start:</span> ':'<span>Catch</span> ')+lab(x.a);
+function tpFlat(R,h,ri){const st=tpSteps(R,h),bx=gBox(st,x=>{const t=x.act==="Fuse"?`<span>Fuse</span> ${lab(x.a)} <span class="pls">+</span> ${lab(x.b2)} <span class="mu">→</span> ${lab(x.r)}`:x.act==="Digivolve"?`<span>Digivolve</span> ${lab(x.a)} <span class="mu">→</span> ${lab(x.r)}`:(x.act==="Start"?'<span>Start:</span> ':'<span>Catch</span> ')+lab(x.a);
 return`<li>${t}${tpGr(R,x.r===""?x.a:x.r)}${x.act==="Fuse"?` <button type="button" class="tpa" data-tpa="${x.path}" data-ri="${ri}">Other combinations</button>`:""}${skL(sk0(x.sk.K),sk0(x.sk.Q))}</li>`},(s,i)=>`<ol class="tpf" start="${i+1}">${s}</ol>`);let o="",i=0;
 while(i<st.length){const pt=st[i].part;let j=i;while(j<st.length&&st[j].part===pt)j++;o+=`<p><b>${pt?`<span>Part</span> ${pt}`:"<span>Final fusion</span>"}</b></p>`+bx(i,j);i=j}return o}
 function tpShow(R,o,skillMode){o._tp=TPR={R,skillMode};if(R.err){o.innerHTML=R.err==="lv"?'<p class="er"><span>This level can\u2019t be matched with equal-level partners.</span></p><p class="mu"><span>Possible levels:</span> '+R.lvs.join(", ")+"</p>":'<p class="er"><span>At this level the start Digimon must be Ultimate (Lv 21+) or Mega (Lv 31+).</span></p>';return}if(!R.sols.length&&R.noS){const ns=R.noS;o.innerHTML='<p class="er">No two-part route found.</p><p class="mu">'+(ns.dp!==null&&ns.dp>TP.dp?`${N[ns.d][0]} can\u2019t be a Part 2 start at Start DP ${TP.dp}: it needs DP ${ns.dp}+ to digivolve. Raise Start DP to ${ns.dp} or more, or pick another Part 2 start.`:`${N[ns.d][0]} can\u2019t be a Part 2 start here. Pick another Part 2 start or clear it.`)+'</p>';return}if(!R.sols.length){o.innerHTML='<p class="er">No two-part route found.</p><p class="mu">Digivolving needs Lv 11 (Champion), 21 (Ultimate) or 31 (Mega). Raise Max Lv or use Multi-part route.</p>'+(TP.fm?'<p class="mu"><span>Try another Final Max Lv or clear it.</span></p>':'');return}
@@ -829,11 +829,23 @@ return`<p><b>Route ${i+1}</b>${R.und&&R.und[i]&&R.und[i].length?` <button type="
 (R.fi!=null&&n.d!==R.fi?`<p class="mu"><span>Counts as target:</span> ${lab(n.d)} <span>evolves from</span> ${lab(R.fi)}</p>`:"")+tpFlat(R,h,i)+`<div class="pbar"><button type="button" data-tps="${i}">Save route</button><button type="button" data-tpx="${i}">Copy for Excel</button></div><p class="mu">Paste into Excel or Google Sheets, then select the Done column and use Insert → Checkbox.</p>`}).join("")}
 
 const tpT=k=>(LG!=="en"&&DX[k])||k;
-function tpSteps(R,h,part,out,path){path=path||"";const{b,p,bi,pi}=tpBase(R,h),n=R.ND[h];
+/* Better working order: a Digimon waits as caught or fused until its partner is ready too, then both are
+   leveled and digivolved together right before their fusion. Takes steps listed partner by partner; returns
+   [old position, part] pairs, or null when the list is not in that form. */
+function stOrd(st){const S=[],d=x=>typeof x==="number"?x:by[String(x).toLowerCase()],sg=k=>(N[d(st[k].r)]||[])[1]||0;
+for(let k=0;k<st.length;k++){const x=st[k],b=x.b2!==undefined?x.b2:x.b;
+if(x.act==="Catch"||x.act==="Start")S.push({k,ev:[],c:x.a});
+else if(x.act==="Digivolve"){const n=S[S.length-1];if(!n||n.c!==x.a)return null;n.ev.push(k);n.c=x.r}
+else if(x.act==="Fuse"){const B=S.pop(),A=S.pop();if(!A||!B||A.c!==x.a||B.c!==b)return null;S.push({k,ev:[],c:x.r,A,B})}
+else return null}
+if(S.length!==1)return null;const out=[],go=n=>{if(n.A){go(n.A);go(n.B);[...n.A.ev,...n.B.ev].sort((a,b)=>sg(a)-sg(b)||a-b).forEach(k=>out.push([k,st[n.k].part]))}out.push([n.k,st[n.k].part])};
+go(S[0]);S[0].ev.forEach(k=>out.push([k,st[k].part]));return out}
+function tpSteps(R,h){const st=tpStepsI(R,h,0,[],""),o=stOrd(st);return o?o.map(([k,part])=>({...st[k],part})):st}
+function tpStepsI(R,h,part,out,path){path=path||"";const{b,p,bi,pi}=tpBase(R,h),n=R.ND[h];
 if(b.t==="l"||b.t==="s")out.push({part,act:b.t==="s"?"Start":"Catch",a:b.d,b2:"",r:"",lv:R.LVa[b.L],dp:b.p,sk:tpSk(R,bi)});
-else{tpSteps(R,b.a,part===0?1:part,out,path+"a");tpSteps(R,b.b,part===0?2:part,out,path+"b");out.push({part,path,act:"Fuse",a:R.ND[b.a].d,b2:R.ND[b.b].d,r:b.d,lv:R.LVa[b.L],dp:b.p,sk:tpSk(R,bi)})}
+else{tpStepsI(R,b.a,part===0?1:part,out,path+"a");tpStepsI(R,b.b,part===0?2:part,out,path+"b");out.push({part,path,act:"Fuse",a:R.ND[b.a].d,b2:R.ND[b.b].d,r:b.d,lv:R.LVa[b.L],dp:b.p,sk:tpSk(R,bi)})}
 let c=b.d;p.forEach((d,k)=>{out.push({part,act:"Digivolve",a:c,b2:"",r:d,lv:R.LVa[n.L],dp:R.ND[pi[k]].p,sk:tpSk(R,pi[k])});c=d});return out}
-function tpTSV(R,h,skillMode){const st=tpSteps(R,h,0,[]),H=["Done","Step","Part","Action","Digimon","Partner","Result","Max Lv","DP","Skills"].map(tpT);
+function tpTSV(R,h,skillMode){const st=tpSteps(R,h),H=["Done","Step","Part","Action","Digimon","Partner","Result","Max Lv","DP","Skills"].map(tpT);
 const rows=[H.join("\t")].concat(st.map((x,i)=>["FALSE",i+1,x.part?tpT("Part")+" "+x.part:tpT("Final fusion"),tpT(x.act),N[x.a][0],x.b2===""?"":N[x.b2][0],x.r===""?"":N[x.r][0],x.lv,x.dp,x.sk.K.join(", ")].join("\t")));
 if(skillMode){const n=R.ND[h],nm=R.W.filter((_,j)=>n.K>>j&1);rows.push("\t\t\t\t\t\t\t\t\t\t"+tpT("Learned:")+" "+nm.join(", "))}return rows.join("\n")}
 document.addEventListener("click",e=>{const el=e.target.closest("[data-tpa],[data-tpu],[data-tpk]");if(!el)return;const o=el.closest(".out"),tp=o._tp,R=tp&&tp.R;if(!R||!R.alts)return;const d=el.dataset;
@@ -861,12 +873,15 @@ const SVK="dw2sv";
 function svMsg(t){$("svm").textContent=tpT(t)}
 function svImp(txt){let v;try{v=JSON.parse(txt)}catch(e){svMsg("Invalid backup text.");return}
 if(v&&!Array.isArray(v)&&Array.isArray(v.routes))v=v.routes;if(!Array.isArray(v)){svMsg("Invalid backup text.");return}
-const l=svLoad(),have=new Set(l.map(r=>JSON.stringify([r.name,r.steps]))),add=[];
-v.forEach(r=>{if(!r||typeof r.name!=="string"||!Array.isArray(r.steps))return;const k=JSON.stringify([r.name,r.steps]);if(have.has(k))return;have.add(k);
-add.push({name:r.name,steps:r.steps,done:r.steps.map((_,i)=>!!(r.done&&r.done[i])),sk:Array.isArray(r.sk)?r.sk:[]})});
+const l=svLoad(),key=r=>JSON.stringify([r.name,r.steps.map(x=>x?[x.act,x.a,x.b,x.r,x.lv,x.dp].join():"").sort()]),have=new Set(l.map(key)),add=[];
+v.forEach(r=>{if(!r||typeof r.name!=="string"||!Array.isArray(r.steps))return;const k=key(r);if(have.has(k))return;have.add(k);
+add.push({name:r.name,steps:r.steps,done:r.steps.map((_,i)=>!!(r.done&&r.done[i])),sk:Array.isArray(r.sk)?r.sk:[],...(r.ord?{ord:1}:{})})});add.forEach(svOrd);
 if(!add.length){svMsg("Nothing new to import.");return}svStore(l.concat(add));svDraw();$("svm").textContent=tpT("Imported")+": "+add.length}
 function svLoad(){try{const v=JSON.parse(localStorage.getItem(SVK)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
 function svStore(l){try{localStorage.setItem(SVK,JSON.stringify(l))}catch(e){}}
+/* Routes saved before the new order: steps up to the last mark stay where they are, the rest is reordered. */
+function svOrd(r){if(r.ord||!Array.isArray(r.steps)||!Array.isArray(r.done))return false;let o=null;try{o=stOrd(r.steps)}catch(e){}r.ord=1;if(!o)return true;
+const m=r.done.lastIndexOf(true)+1,n=[...r.steps.slice(0,m).map((x,k)=>[k,x.part]),...o.filter(([k])=>k>=m)],s=r.steps,d=r.done;r.steps=n.map(([k,part])=>({...s[k],part}));r.done=n.map(([k])=>!!d[k]);return true}
 let SVO=null,SVC=null;
 const svNm=n=>{const i=by[String(n).toLowerCase()];return i===undefined?esc(n):lab(i)};
 function svRow(x,k,done,nx){let t;if(x.act==="Catch")t=`<span>Catch</span> ${svNm(x.a)}`;else if(x.act==="Digivolve")t=`<span>Digivolve</span> ${svNm(x.a)} → ${svNm(x.r)}`;else if(x.act==="Start")t=`<span>Start:</span> ${svNm(x.a)}`;else t=`<span>Fuse</span> ${svNm(x.a)} <span class="pls">+</span> ${svNm(x.b)} → ${svNm(x.r)}`;
@@ -894,12 +909,13 @@ $("svf").onchange=()=>{const f=$("svf").files[0];if(!f)return;const r=new FileRe
 $("svl").addEventListener("input",e=>{const i=e.target.closest("input[data-n]");if(!i)return;const l=svLoad(),r=l[+i.dataset.n];if(r){r.name=i.value;svStore(l)}});
 $("svs").addEventListener("change",e=>{const c=e.target.closest("input[data-k]");if(!c||SVO===null)return;const l=svLoad(),r=l[SVO];if(!r)return;r.done[+c.dataset.k]=c.checked;svStore(l);const sc=scrollY;svDraw();scrollTo(0,sc)});
 $("svs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="svb"){SVO=null;svDraw()}else if(b.id==="svr"&&SVO!==null){const l=svLoad();if(l[SVO]){l[SVO].done=l[SVO].done.map(()=>false);svStore(l);svDraw()}}});
-document.addEventListener("click",e=>{const b=e.target.closest("button[data-tps]"),TPR=b&&b.closest(".out")._tp;if(!TPR)return;const R=TPR.R,h=R.sols[+b.dataset.tps],st=tpSteps(R,h,0,[]).map(x=>({part:x.part,act:x.act,a:N[x.a][0],b:x.b2===""?"":N[x.b2][0],r:x.r===""?"":N[x.r][0],lv:x.lv,dp:x.dp,sk:x.sk.K,q:x.sk.Q})),n=R.ND[h];
-const l=svLoad();l.push({name:N[n.d][0]+" · "+new Date().toLocaleDateString(),steps:st,done:st.map(()=>false),sk:TPR.skillMode?R.W.filter((_,j)=>n.K>>j&1):[]});svStore(l);const t=b.textContent;b.textContent=tpT("Saved");setTimeout(()=>{b.textContent=t},1500)});
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-tps]"),TPR=b&&b.closest(".out")._tp;if(!TPR)return;const R=TPR.R,h=R.sols[+b.dataset.tps],st=tpSteps(R,h).map(x=>({part:x.part,act:x.act,a:N[x.a][0],b:x.b2===""?"":N[x.b2][0],r:x.r===""?"":N[x.r][0],lv:x.lv,dp:x.dp,sk:x.sk.K,q:x.sk.Q})),n=R.ND[h];
+const l=svLoad();l.push({name:N[n.d][0]+" · "+new Date().toLocaleDateString(),steps:st,done:st.map(()=>false),sk:TPR.skillMode?R.W.filter((_,j)=>n.K>>j&1):[],ord:1});svStore(l);const t=b.textContent;b.textContent=tpT("Saved");setTimeout(()=>{b.textContent=t},1500)});
 
 function plToSv(P){const sv0=PL;let sim=[];try{PL=P;sim=plSim()}catch(e){}PL=sv0;const st=[{part:-1,act:"Start",a:N[P.s][0],b:"",r:"",sk:sim[0]?sim[0].K:[],q:sim[0]?sim[0].Q:[]}];let x=P.s;P.st.forEach((q,i)=>{const z=sim[i+1]||{K:[],Q:[]};st.push(q.t==="f"?{part:-1,act:"Fuse",a:N[x][0],b:N[q.p][0],r:N[q.r][0],sk:z.K,q:z.Q}:{part:-1,act:"Digivolve",a:N[x][0],b:"",r:N[q.r][0],sk:z.K,q:z.Q});x=q.r});
 const l=svLoad();l.push({name:N[P.s][0]+" → "+N[x][0]+" · "+new Date().toLocaleDateString(),steps:st,done:st.map(()=>false),sk:[]});svStore(l)}
 (()=>{const old=plLoad();if(!old.length)return;try{old.forEach(r=>{if(r&&N[r.s]&&Array.isArray(r.st)&&r.st.every(q=>N[q.r]!==undefined&&(q.t!=="f"||N[q.p]!==undefined)))plToSv(r)});localStorage.removeItem("dw2plans")}catch(e){}})();
+{const l=svLoad();if(l.map(r=>r&&svOrd(r)).some(Boolean))svStore(l)}
 if(FILT.only&&FILT.mine.some(e=>e.g))setDp(true,DP0,PDP);fiDraw();spSavedDraw();spFromHash();
 if(dHash()!==undefined)dvShow(dHash(),false);
 </script></body></html>
