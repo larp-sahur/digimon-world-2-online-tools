@@ -828,7 +828,12 @@ const tpGr=(R,d)=>(R.pr||[]).map(k=>{const g=(STAT[N[d][0]]||"")[k];return` <spa
 /* Consecutive steps with the same Max Lv and DP share a box; one color per generation, lowest first. */
 function gBox(st,row,wrap){const u=[...new Set(st.filter(x=>x.lv!==undefined).map(x=>x.lv*100+(x.dp||0)))].sort((a,b)=>a-b),ky=x=>x.lv===undefined?-1:x.lv*100+(x.dp||0);
 return(i,j)=>{let o="";while(i<j){let e=i;while(e<j&&ky(st[e])===ky(st[i]))e++;const h=wrap(st.slice(i,e).map((x,k)=>row(x,i+k)).join(""),i);o+=st[i].lv===undefined?h:`<div class="gbx lv${u.indexOf(ky(st[i]))%11}"><div class="gbh">${chInfo(st[i].lv,st[i].dp||0)}</div>${h}</div>`;i=e}return o}}
-function tpFlat(R,h,ri){const st=tpSteps(R,h),bx=gBox(st,x=>{const t=x.act==="Fuse"?`<span>Fuse</span> ${lab(x.a)} <span class="pls">+</span> ${lab(x.b2)} <span class="mu">→</span> ${lab(x.r)}`:x.act==="Digivolve"?`<span>Digivolve</span> ${lab(x.a)} <span class="mu">→</span> ${lab(x.r)}`:(x.act==="Start"?'<span>Start:</span> ':'<span>Catch</span> ')+lab(x.a);
+/* One line per Digimon: digivolutions of the same Digimon between two fusions are shown as a single step
+   (A → B → C) with the last skill list. Each line keeps the positions of its steps in ks. */
+function stMrg(st,dn){const out=[],sk=x=>Array.isArray(x.sk)?x.sk:x.sk?x.sk.K:[];let run=[];st.forEach((x,k)=>{if(x.act!=="Digivolve"){run=[];out.push({...x,ks:[k]});return}
+const ok=run.filter(m=>m.r===x.a&&m.lv===x.lv&&m.dp===x.dp&&m.part===x.part&&(!dn||!!dn[m.ks[0]]===!!dn[k])),n=sk(x),m=ok.find(m=>sk(m).every(s=>n.includes(s)))||ok[0];
+if(m){m.via=[...(m.via||[]),m.r];m.r=x.r;m.sk=x.sk;m.q=x.q;m.ks.push(k)}else{const y={...x,ks:[k]};run.push(y);out.push(y)}});return out}
+function tpFlat(R,h,ri){const st=stMrg(tpSteps(R,h)),bx=gBox(st,x=>{const t=x.act==="Fuse"?`<span>Fuse</span> ${lab(x.a)} <span class="pls">+</span> ${lab(x.b2)} <span class="mu">→</span> ${lab(x.r)}`:x.act==="Digivolve"?`<span>Digivolve</span> ${[x.a,...(x.via||[]),x.r].map(lab).join(' <span class="mu">→</span> ')}`:(x.act==="Start"?'<span>Start:</span> ':'<span>Catch</span> ')+lab(x.a);
 return`<li>${t}${tpGr(R,x.r===""?x.a:x.r)}${x.act==="Fuse"?` <button type="button" class="tpa" data-tpa="${x.path}" data-ri="${ri}">Other combinations</button>`:""}${skL(sk0(x.sk.K),sk0(x.sk.Q))}</li>`},(s,i)=>`<ol class="tpf" start="${i+1}">${s}</ol>`);let o="",i=0;
 while(i<st.length){const pt=st[i].part;let j=i;while(j<st.length&&st[j].part===pt)j++;o+=`<p><b>${pt?`<span>Part</span> ${pt}`:"<span>Final fusion</span>"}</b></p>`+bx(i,j);i=j}return o}
 function tpShow(R,o,skillMode){o._tp=TPR={R,skillMode};if(R.err){o.innerHTML=R.err==="lv"?'<p class="er"><span>This level can\u2019t be matched with equal-level partners.</span></p><p class="mu"><span>Possible levels:</span> '+R.lvs.join(", ")+"</p>":'<p class="er"><span>At this level the start Digimon must be Ultimate (Lv 21+) or Mega (Lv 31+).</span></p>';return}if(!R.sols.length&&R.noS){const ns=R.noS;o.innerHTML='<p class="er">No two-part route found.</p><p class="mu">'+(ns.dp!==null&&ns.dp>TP.dp?`${N[ns.d][0]} can\u2019t be a Part 2 start at Start DP ${TP.dp}: it needs DP ${ns.dp}+ to digivolve. Raise Start DP to ${ns.dp} or more, or pick another Part 2 start.`:`${N[ns.d][0]} can\u2019t be a Part 2 start here. Pick another Part 2 start or clear it.`)+'</p>';return}if(!R.sols.length){o.innerHTML='<p class="er">No two-part route found.</p><p class="mu">Digivolving needs Lv 11 (Champion), 21 (Ultimate) or 31 (Mega). Raise Max Lv or use Multi-part route.</p>'+(TP.fm?'<p class="mu"><span>Try another Final Max Lv or clear it.</span></p>':'');return}
@@ -854,8 +859,8 @@ function tpStepsI(R,h,part,out,path){path=path||"";const{b,p,bi,pi}=tpBase(R,h),
 if(b.t==="l"||b.t==="s")out.push({part,act:b.t==="s"?"Start":"Catch",a:b.d,b2:"",r:"",lv:R.LVa[b.L],dp:b.p,sk:tpSk(R,bi)});
 else{tpStepsI(R,b.a,part===0?1:part,out,path+"a");tpStepsI(R,b.b,part===0?2:part,out,path+"b");out.push({part,path,act:"Fuse",a:R.ND[b.a].d,b2:R.ND[b.b].d,r:b.d,lv:R.LVa[b.L],dp:b.p,sk:tpSk(R,bi)})}
 let c=b.d;p.forEach((d,k)=>{out.push({part,act:"Digivolve",a:c,b2:"",r:d,lv:R.LVa[n.L],dp:R.ND[pi[k]].p,sk:tpSk(R,pi[k])});c=d});return out}
-function tpTSV(R,h,skillMode){const st=tpSteps(R,h),H=["Done","Step","Part","Action","Digimon","Partner","Result","Max Lv","DP","Skills"].map(tpT);
-const rows=[H.join("\t")].concat(st.map((x,i)=>["FALSE",i+1,x.part?tpT("Part")+" "+x.part:tpT("Final fusion"),tpT(x.act),N[x.a][0],x.b2===""?"":N[x.b2][0],x.r===""?"":N[x.r][0],x.lv,x.dp,x.sk.K.join(", ")].join("\t")));
+function tpTSV(R,h,skillMode){const st=stMrg(tpSteps(R,h)),H=["Done","Step","Part","Action","Digimon","Partner","Result","Max Lv","DP","Skills"].map(tpT);
+const rows=[H.join("\t")].concat(st.map((x,i)=>["FALSE",i+1,x.part?tpT("Part")+" "+x.part:tpT("Final fusion"),tpT(x.act),N[x.a][0],x.b2===""?"":N[x.b2][0],x.r===""?"":[...(x.via||[]),x.r].map(i=>N[i][0]).join(" → "),x.lv,x.dp,x.sk.K.join(", ")].join("\t")));
 if(skillMode){const n=R.ND[h],nm=R.W.filter((_,j)=>n.K>>j&1);rows.push("\t\t\t\t\t\t\t\t\t\t"+tpT("Learned:")+" "+nm.join(", "))}return rows.join("\n")}
 document.addEventListener("click",e=>{const el=e.target.closest("[data-tpa],[data-tpu],[data-tpk]");if(!el)return;const o=el.closest(".out"),tp=o._tp,R=tp&&tp.R;if(!R||!R.alts)return;const d=el.dataset;
 if(d.tpu!==undefined){R.sols[+d.tpu]=R.und[+d.tpu].pop();tpShow(R,o,tp.skillMode);return}
@@ -893,15 +898,15 @@ function svOrd(r){if(r.ord||!Array.isArray(r.steps)||!Array.isArray(r.done))retu
 const m=r.done.lastIndexOf(true)+1,n=[...r.steps.slice(0,m).map((x,k)=>[k,x.part]),...o.filter(([k])=>k>=m)],s=r.steps,d=r.done;r.steps=n.map(([k,part])=>({...s[k],part}));r.done=n.map(([k])=>!!d[k]);return true}
 let SVO=null,SVC=null;
 const svNm=n=>{const i=by[String(n).toLowerCase()];return i===undefined?esc(n):lab(i)};
-function svRow(x,k,done,nx){let t;if(x.act==="Catch")t=`<span>Catch</span> ${svNm(x.a)}`;else if(x.act==="Digivolve")t=`<span>Digivolve</span> ${svNm(x.a)} → ${svNm(x.r)}`;else if(x.act==="Start")t=`<span>Start:</span> ${svNm(x.a)}`;else t=`<span>Fuse</span> ${svNm(x.a)} <span class="pls">+</span> ${svNm(x.b)} → ${svNm(x.r)}`;
-return`<label class="svr${done?" dn":""}${nx?" nx":""}"><input type="checkbox" data-k="${k}"${done?" checked":""}><span class="svt">${k+1}. ${t}${x.sk&&(x.sk.length||(x.q&&x.q.length))?skL(sk0(x.sk),sk0(x.q)):""}${x.act==="Fuse"?`<button type="button" class="tpa" data-oc="${k}">Other combinations</button>`:""}</span></label>`}
+function svRow(x,k,done,nx){let t;if(x.act==="Catch")t=`<span>Catch</span> ${svNm(x.a)}`;else if(x.act==="Digivolve")t=`<span>Digivolve</span> ${[x.a,...(x.via||[]),x.r].map(svNm).join(" → ")}`;else if(x.act==="Start")t=`<span>Start:</span> ${svNm(x.a)}`;else t=`<span>Fuse</span> ${svNm(x.a)} <span class="pls">+</span> ${svNm(x.b)} → ${svNm(x.r)}`;
+return`<label class="svr${done?" dn":""}${nx?" nx":""}"><input type="checkbox" data-k="${x.ks.join()}"${done?" checked":""}><span class="svt">${k+1}. ${t}${x.sk&&(x.sk.length||(x.q&&x.q.length))?skL(sk0(x.sk),sk0(x.q)):""}${x.act==="Fuse"?`<button type="button" class="tpa" data-oc="${x.ks[0]}">Other combinations</button>`:""}</span></label>`}
 function svDraw(){const l=svLoad(),o=$("svl");
 if(SVO!==null&&!l[SVO])SVO=null;
 if(!l.length){o.innerHTML='<p class="mu">Save a route from the calculators and it will appear here.</p>';$("svs").hidden=$("svj").hidden=true;return}
-o.innerHTML=l.map((r,k)=>{const d=r.done.filter(Boolean).length,n=r.steps.length;return`<div class="svrow"><input data-n="${k}" value="${esc(r.name)}" aria-label="Route name"><span class="mu">${d}/${n}</span><button type="button" data-o="${k}"${SVO===k?' class="on"':""}>Open</button><button type="button" data-x="${k}">Delete</button></div><div class="svp"><i style="width:${n?Math.round(d*100/n):0}%"></i></div>`}).join("");
+o.innerHTML=l.map((r,k)=>{const v=stMrg(r.steps,r.done),d=v.filter(x=>r.done[x.ks[0]]).length,n=v.length;return`<div class="svrow"><input data-n="${k}" value="${esc(r.name)}" aria-label="Route name"><span class="mu">${d}/${n}</span><button type="button" data-o="${k}"${SVO===k?' class="on"':""}>Open</button><button type="button" data-x="${k}">Delete</button></div><div class="svp"><i style="width:${n?Math.round(d*100/n):0}%"></i></div>`}).join("");
 const sec=$("svs");$("svj").hidden=SVO===null;if(SVO===null){sec.hidden=true;return}
-const r=l[SVO];sec.hidden=false;let nx=r.done.indexOf(false),html=`<h2>${esc(r.name)}</h2>`,pt=null;const bx=gBox(r.steps,(x,k)=>svRow(x,k,r.done[k],k===nx),s=>`<div>${s}</div>`);
-for(let i=0;i<r.steps.length;){pt=r.steps[i].part;let j=i;while(j<r.steps.length&&r.steps[j].part===pt)j++;if(pt>=0)html+=`<h2 class="h3">${pt?`<span>Part</span> ${pt}`:"<span>Final fusion</span>"}</h2>`;html+=bx(i,j);i=j}
+const r=l[SVO];sec.hidden=false;const v=stMrg(r.steps,r.done),dn=k=>!!r.done[v[k].ks[0]];let nx=v.findIndex((_,k)=>!dn(k)),html=`<h2>${esc(r.name)}</h2>`,pt=null;const bx=gBox(v,(x,k)=>svRow(x,k,dn(k),k===nx),s=>`<div>${s}</div>`);
+for(let i=0;i<v.length;){pt=v[i].part;let j=i;while(j<v.length&&v[j].part===pt)j++;if(pt>=0)html+=`<h2 class="h3">${pt?`<span>Part</span> ${pt}`:"<span>Final fusion</span>"}</h2>`;html+=bx(i,j);i=j}
 if(r.sk&&r.sk.length)html+=`<div class="mu"><span>Learned:</span></div>${skL(sk0(r.sk))}`;
 html+='<div class="pbar">'+(SVU.length?'<button type="button" id="svu">Undo change</button>':"")+'<button type="button" id="svr">Reset checks</button><button type="button" id="svb">← Back</button></div>';$("svd").innerHTML=html;$("svjn").lastElementChild.textContent=svNext(r)+1}
 /* "Other combinations" on a saved route. A saved route is only a list of steps, so its tree of fusions is rebuilt first. */
@@ -982,15 +987,15 @@ OCW.addEventListener("input",e=>{if(e.target.id==="ocf")ocList(e.target.value)})
 OCW.addEventListener("click",e=>{if(e.target===OCW||e.target.closest("#occ")){ocClose();return}const b=e.target.closest("button.oco");if(!b||!OC)return;const l=svLoad(),r=l[SVO],o=OC.l[+b.dataset.i];
 if(!r||JSON.stringify(r.steps)!==JSON.stringify(OC.r.steps)){ocClose();svDraw();return}
 const v=ocApply(r,OC.T,OC.f,o);if(!v){ocClose();return}SVU.push(r);l[SVO]=v;svStore(l);const at=v.steps.findIndex((x,i)=>x.act==="Fuse"&&!v.done[i]&&x.a===N[ocCur(o.A)][0]&&x.b===N[ocCur(o.B)][0]&&x.r===N[OC.f.d][0]&&x.lv===OC.f.lv);
-ocClose();PIC.style.display="none";svDraw();const el=$("svd").querySelectorAll(".svr")[at];if(el){el.scrollIntoView({block:"center"});el.classList.add("chg")}});
+ocClose();PIC.style.display="none";svDraw();const el=$("svd").querySelectorAll(".svr")[stMrg(v.steps,v.done).findIndex(x=>x.ks.includes(at))];if(el){el.scrollIntoView({block:"center"});el.classList.add("chg")}});
 document.addEventListener("keydown",e=>{if(OCW.hidden)return;if(e.key==="Escape")ocClose();else if(e.key==="Tab"){const f=[...OCW.querySelectorAll("button,input,a[href]")],i=f.indexOf(document.activeElement);if(e.shiftKey?i<=0:i===f.length-1){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}});
 /* Top and Bottom on every tab; an open saved route has its own buttons (#svj) instead */
 (()=>{const T=document.createElement("div");T.id="tbj";T.hidden=true;T.innerHTML='<button type="button" id="tbt">↑ <span>Top</span></button><button type="button" id="tbb">↓ <span>Bottom</span></button>';document.body.appendChild(T);
 const go=y=>scrollTo({top:y,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}),up=()=>{T.hidden=$("svj").offsetHeight>0||document.documentElement.scrollHeight<=innerHeight+100;document.body.classList.toggle("tbp",!T.hidden)};
 $("tbt").onclick=()=>go(0);$("tbb").onclick=()=>go(document.documentElement.scrollHeight);
 const o=new ResizeObserver(up);o.observe(document.body);o.observe($("svj"));addEventListener("resize",up)})();
-/* the step after the last one marked */
-const svNext=r=>Math.min(r.done.lastIndexOf(true)+1,r.steps.length-1),svGo=(el,block)=>el&&el.scrollIntoView({block,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+/* the line after the last one marked */
+const svNext=r=>{const v=stMrg(r.steps,r.done);let i=v.length;while(i>0&&!r.done[v[i-1].ks[0]])i--;return Math.min(i,v.length-1)},svGo=(el,block)=>el&&el.scrollIntoView({block,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
 $("svjt").onclick=()=>svGo(document.querySelector("main"),"start");
 $("svjn").onclick=()=>svGo($("svd").querySelectorAll(".svr")[svNext(svLoad()[SVO])],"center");
 $("svl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const l=svLoad();
@@ -1001,7 +1006,7 @@ try{navigator.clipboard.writeText(t).then(ok,no)}catch(e){no()}};
 $("svi").onclick=()=>svImp($("svt").value.trim());
 $("svf").onchange=()=>{const f=$("svf").files[0];if(!f)return;const r=new FileReader();r.onload=()=>{svImp(String(r.result));$("svf").value=""};r.readAsText(f)};
 $("svl").addEventListener("input",e=>{const i=e.target.closest("input[data-n]");if(!i)return;const l=svLoad(),r=l[+i.dataset.n];if(r){r.name=i.value;svStore(l)}});
-$("svs").addEventListener("change",e=>{const c=e.target.closest("input[data-k]");if(!c||SVO===null)return;const l=svLoad(),r=l[SVO];if(!r)return;r.done[+c.dataset.k]=c.checked;SVU=[];svStore(l);const sc=scrollY;svDraw();scrollTo(0,sc)});
+$("svs").addEventListener("change",e=>{const c=e.target.closest("input[data-k]");if(!c||SVO===null)return;const l=svLoad(),r=l[SVO];if(!r)return;c.dataset.k.split(",").forEach(k=>r.done[+k]=c.checked);SVU=[];svStore(l);const sc=scrollY;svDraw();scrollTo(0,sc)});
 $("svs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.oc!==undefined){ocOpen(+b.dataset.oc);return}if(b.id==="svu"&&SVU.length){const l=svLoad();if(l[SVO]){l[SVO]={...SVU.pop(),name:l[SVO].name};svStore(l);svDraw()}return}if(b.id==="svb"){SVO=null;SVU=[];svDraw()}else if(b.id==="svr"&&SVO!==null){const l=svLoad();if(l[SVO]){l[SVO].done=l[SVO].done.map(()=>false);SVU=[];svStore(l);svDraw()}}});
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-tps]"),TPR=b&&b.closest(".out")._tp;if(!TPR)return;const R=TPR.R,h=R.sols[+b.dataset.tps],st=tpSteps(R,h).map(x=>({part:x.part,act:x.act,a:N[x.a][0],b:x.b2===""?"":N[x.b2][0],r:x.r===""?"":N[x.r][0],lv:x.lv,dp:x.dp,sk:x.sk.K,q:x.sk.Q})),n=R.ND[h];
 const l=svLoad();l.push({name:N[n.d][0]+" · "+new Date().toLocaleDateString(),steps:st,done:st.map(()=>false),sk:TPR.skillMode?R.W.filter((_,j)=>n.K>>j&1):[],ord:1,kp:R.kp});svStore(l);const t=b.textContent;b.textContent=tpT("Saved");setTimeout(()=>{b.textContent=t},1500)});
