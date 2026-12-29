@@ -57,7 +57,7 @@ ol.tpf{max-height:none;overflow:visible;margin:.25rem 0 .75rem;padding-left:1.75
 .tpl{max-height:none!important;overflow:visible!important;list-style:none;margin:.25rem 0 .5rem .25rem;padding:0 0 0 .75rem;border-left:2px solid var(--bd)}.tpl li{padding:.25rem 0}
 .svr{display:flex;gap:.5rem;align-items:flex-start;padding:.25rem .25rem;cursor:pointer}.svr input{width:1.4rem;height:1.4rem;min-width:0;padding:0;flex:0 0 1.4rem;margin:.1rem 0 0;accent-color:var(--gd)}.svr.dn span.svt{text-decoration:line-through;opacity:.55}.svr.nx{border-left:3px solid var(--gd);background:var(--hdr)}.svp{height:.5rem;background:var(--in);margin:.4rem 0}.svp i{display:block;height:100%;background:var(--gd)}.svrow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.375rem 0}.svrow input{flex:1 1 12rem;min-width:0}
 .sko{display:flex;gap:.5rem;align-items:center;margin:0 0 .75rem}.sko label{display:flex;gap:.5rem;align-items:center}.sko select{background:var(--bg2);color:var(--tx);border:1px solid var(--bd);border-bottom:2px solid var(--gd);padding:.25rem .5rem;color-scheme:dark}select option{background:#1b2422;color:#eceff1}select option:checked{background:#f2b632;color:#0b0f10}.sko #skd{min-width:0;padding:.25rem .625rem;border-radius:999px}
-[hidden]{display:none!important}.q0{color:#e2483c}.q1{color:#f09632}.q2{color:#d6ce40}.q3{color:#5cd260}.qb{width:1.1em;height:.8em;fill:currentColor;vertical-align:-.04em}.rfh{display:none}.two .side>input:first-child{width:100%}.res{min-width:0}.rhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1rem;margin:.5rem 0}.rhd p,.rhd .sko{margin:0}
+[hidden]{display:none!important}.q0{color:#e2483c}.q1{color:#f09632}.q2{color:#d6ce40}.q3{color:#5cd260}.qb{width:1.1em;height:.8em;fill:currentColor;vertical-align:-.04em}.myp{margin-bottom:.5rem}.myp select{width:100%}#mgt{width:100%;margin:.5rem 0}#mgd{margin:.5rem 0}#mgd summary{cursor:pointer;color:var(--gd)}#mgm{margin:.5rem 0}#myl ul{max-height:22rem;overflow-y:auto;scrollbar-width:thin}.rfh{display:none}.two .side>input:first-child{width:100%}.res{min-width:0}.rhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1rem;margin:.5rem 0}.rhd p,.rhd .sko{margin:0}
 /* Wide screens: the root font grows with the window, so from 1280px up the page is always 80rem wide. */
 @media(min-width:1100px){body{background-attachment:fixed}main,#dv{max-width:125rem;padding:1rem 1.5rem 2rem}
 .top{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:1rem;border-bottom:1px solid var(--bd)}.top h1{border:0;margin:0;font-size:2.25rem}.lg{margin:0}
@@ -104,6 +104,8 @@ ul{max-height:65vh}.kv{grid-template-columns:7.5rem 1fr}}
 <span id="dpo" hidden class="row"><label class="mu">Start DP <input id="dp0" type="number" min="0" max="21" value="0" style="width:4.5rem"></label><label class="mu">Partner DP <input id="dpp" type="number" min="0" max="21" value="0" style="width:4.5rem"></label></span></div><div class="fg"><div class="mu">Stage used in fusions</div><span class="seg" id="alw"><button type="button" data-s="1" class="on">Champion</button><button type="button" data-s="2" class="on">Ultimate</button><button type="button" data-s="3" class="on">Mega</button></span></div>
 <div class="fg"><div class="mu">Don't use these Digimon</div><div class="row"><input id="exi" placeholder="Digimon name"><button id="exa" type="button">Exclude</button></div><div id="exc" class="chips"></div></div>
 <div class="fg"><div class="mu">My Digimon</div><p class="mu">Add the Digimon you own, with their DP and the skills they know. Routes can then use only them as fusion partners.</p>
+<details id="mgd"><summary>Import from the game</summary><p class="mu">In the game, open the Digimon window (U), right-click any Digimon and choose Copy all. Then paste it here.</p>
+<textarea id="mgt" rows="4" spellcheck="false" autocomplete="off" placeholder="Paste the copied text here"></textarea><button type="button" id="mgo">Import</button></details><div id="mgm" class="mu"></div>
 <div class="row"><input id="myn" placeholder="Digimon name"><label class="mu">DP <input id="myd" type="number" min="0" max="21" value="0" style="width:4.5rem"></label><button id="mya" type="button">Add Digimon</button></div>
 <div class="row" style="margin-top:.5rem"><input id="mys" placeholder="Skill it knows (optional)"></div><div id="myc" class="chips"></div><p id="mye" class="er"></p><div id="myl"></div>
 <span class="seg" id="onl"><button type="button" data-v="0" class="on">Any partner</button><button type="button" data-v="1">Only my Digimon as partners</button></span></div></div>
@@ -114,10 +116,12 @@ ul{max-height:65vh}.kv{grid-template-columns:7.5rem 1fr}}
 <div class="row" style="margin-top:.5rem"><label class="mu"><span>Final Max Lv</span> <select id="tpfc"><option value="ge">At least (≥)</option><option value="le">At most (≤)</option></select> <input id="tpf" type="number" min="1" max="99" placeholder="e.g. 41" style="width:5.5rem"></label></div>
 <div class="row" style="margin-top:.5rem"><input id="tp2" placeholder="Part 2 start (optional)"></div></div></section>
 <section class="c"><h2 data-f="01">Route Calculator</h2>
+<div class="row myp" hidden><select id="rmy" aria-label="Pick from my Digimon"></select></div>
 <div class="row"><input id="ra" placeholder="Start Digimon"><input id="rb" placeholder="Target Digimon"><button id="go4">Find route</button></div>
 <div class="row" style="margin-top:.5rem"><label class="mu"><span>Start Lv</span> <input id="ral" type="number" min="1" max="99" placeholder="Optional" style="width:5.5rem"></label><label class="mu"><span>Start DP</span> <input id="rad" type="number" min="0" max="21" placeholder="Optional" style="width:5.5rem"></label></div>
 <div id="o4" class="out"></div></section>
 <section class="c"><h2 data-f="02">Skill Route Calculator</h2>
+<div class="row myp" hidden><select id="smy" aria-label="Pick from my Digimon"></select></div>
 <div class="row"><input id="sps" placeholder="Start Digimon (optional)"><input id="spf" placeholder="Final Digimon (optional)"></div>
 <div class="row" style="margin-top:.5rem"><label class="mu"><span>Start Lv</span> <input id="spl" type="number" min="1" max="99" placeholder="Optional" style="width:5.5rem"></label><label class="mu"><span>Start DP</span> <input id="spd" type="number" min="0" max="21" placeholder="Optional" style="width:5.5rem"></label></div>
 <div class="row" style="margin-top:.5rem"><input id="spk" placeholder="Skill name"><button id="spa" type="button">Add skill</button></div>
@@ -127,13 +131,14 @@ ul{max-height:65vh}.kv{grid-template-columns:7.5rem 1fr}}
 </div></div>
 <div id="pl" hidden><section class="c"><h2>DNA Planner</h2>
 <p class="mu">Pick a starting Champion, Ultimate or Mega, then add fusions and digivolutions one step at a time to build your own route.</p>
+<div class="row myp" hidden><select id="pmy" aria-label="Pick from my Digimon"></select></div>
 <div class="row"><input id="ps" placeholder="Start Digimon"><button id="pgo">Start route</button></div>
 <div class="row" style="margin-top:.5rem"><input id="plt" placeholder="Goal Digimon (optional)"><input id="plk" placeholder="Goal skill (optional)"></div><div id="plkc" class="chips"></div>
 <div id="plo" class="out"></div></section>
 <section class="c" id="chs"><h2>Multi-part route</h2>
 <p class="mu">Build partners with their own fusion routes (Part 1, Part 2…) and fuse their results together. After a fusion, Max Lv = higher parent’s Lv + lower parent’s Lv ÷ 5 (rounded down), and DP goes up by 1. A digivolution needs Lv 11 (Champion), 21 (Ultimate) or 31 (Mega).</p>
 <div class="seg" id="cht"></div>
-<div id="chf" class="row" style="margin-top:.5rem"><input id="chs0" placeholder="Start Digimon"><label class="mu"><span>Max Lv</span> <input id="chl" type="number" min="1" max="99" value="13" style="width:4.5rem"></label><label class="mu"><span>Start DP</span> <input id="chd" type="number" min="0" max="21" value="0" style="width:4.5rem"></label><button type="button" id="chgo">Start part</button><button type="button" id="chcx" hidden>Cancel</button></div>
+<div id="chf" class="row" style="margin-top:.5rem"><span class="myp" hidden><select id="cmy" aria-label="Pick from my Digimon"></select></span><input id="chs0" placeholder="Start Digimon"><label class="mu"><span>Max Lv</span> <input id="chl" type="number" min="1" max="99" value="13" style="width:4.5rem"></label><label class="mu"><span>Start DP</span> <input id="chd" type="number" min="0" max="21" value="0" style="width:4.5rem"></label><button type="button" id="chgo">Start part</button><button type="button" id="chcx" hidden>Cancel</button></div>
 <div id="chq" class="row" style="margin-top:.5rem" hidden><label class="mu"><span>Partner Lv</span> <input id="chpl" type="number" min="1" max="99" value="13" style="width:4.5rem"></label><label class="mu"><span>Partner DP</span> <input id="chpd" type="number" min="0" max="21" value="0" style="width:4.5rem"></label></div>
 <div id="chm" hidden style="margin-top:.75rem"><h2 class="h3">Fuse two parts</h2><div class="row"><select id="cma"></select><span class="pls">+</span><select id="cmb"></select></div><div id="cmo" style="margin-top:.5rem"></div></div>
 <div id="cho" class="out"></div></section></div>
@@ -365,16 +370,16 @@ function withSt(a,b,fn){const s=stIn(a,b),sv=[USEDP,DP0,LVS,STI];STI=s;LVS=s.lv;
 function f4(){withSt("ral","rad",f4i)}
 function spRoute(){withSt("spl","spd",spRouteI)}
 function dpAt(n){let d=USEDP?DP0:0;if(USEDP)for(let k=0;k<n;k++)d=Math.min(DPC,Math.max(d,PDP)+1);return d}
-const FILT=(()=>{try{const v=JSON.parse(localStorage.getItem("dw2filt")||"{}");return{exc:v.exc||[],mine:v.mine||[],only:!!v.only}}catch(e){return{exc:[],mine:[],only:false}}})();
+const FILT=(()=>{try{const v=JSON.parse(localStorage.getItem("dw2filt")||"{}");return{exc:v.exc||[],mine:(v.mine||[]).filter(e=>e&&DB.n[e.i]&&Array.isArray(e.sk)),only:!!v.only}}catch(e){return{exc:[],mine:[],only:false}}})();
 let EXCS=new Set(),MINES=new Set();
-function fiSave(){EXCS=new Set(FILT.exc);MINES=new Set(FILT.mine.map(e=>e.i));try{localStorage.setItem("dw2filt",JSON.stringify(FILT))}catch(e){}}
+function fiSave(){EXCS=new Set(FILT.exc);MINES=new Set(FILT.mine.map(e=>e.i));for(const k in SC)delete SC[k];try{localStorage.setItem("dw2filt",JSON.stringify(FILT))}catch(e){}}
 fiSave();
 const okP=p=>!EXCS.has(p)&&(!FILT.only||MINES.has(p));
 /* Since 2.3.0 you choose between the normal and the special child once the child DP is high enough. */
 const swR=(r,dp)=>SW[r]&&dp>=SW[r][0]?[+r,SW[r][1]]:[+r];
 function stpD(x,dp){const m=stp(x);if(!USEDP&&!EXCS.size&&!FILT.only)return m;const o={};for(const r in m){const ps=m[r].filter(okP);if(ps.length)(USEDP?swR(r,dp):[+r]).forEach(t=>{if(!EXCS.has(t))(o[t]=o[t]||[]).push(...ps)})}return o}
 function stp(x){if(!ALW[N[x][1]])return{};return stp0(x)}
-function stp0(x){if(SC[x])return SC[x];const m={};if(pos[x]!==undefined)for(const b of K){if(N[b][1]!==N[x][1]||NOWILD.has(b))continue;const r=res(x,b);if(r!==null&&r>=0)(m[r]=m[r]||[]).push(b)}return SC[x]=m}
+function stp0(x){if(SC[x])return SC[x];const m={};if(pos[x]!==undefined)for(const b of K){if(N[b][1]!==N[x][1]||(NOWILD.has(b)&&!(FILT.only&&MINES.has(b))))continue;const r=res(x,b);if(r!==null&&r>=0)(m[r]=m[r]||[]).push(b)}return SC[x]=m}
 const evo=(x,dp,lv)=>(EV[x]||[]).filter(e=>!EXCS.has(e[0])&&(!lv||lv>=EVL[Math.min(N[e[0]][1],3)])&&(!USEDP||(dp>=e[1]&&dp<=e[2]))).map(e=>e[0]);
 function reach(a,dp0,t,max){let cur=new Set([a]);for(let n=0;n<=max;n++){const q=n>0?[...cur]:[],all=new Set(cur);while(q.length){const x=q.pop();for(const y of evo(x,dpAt(n),lvAt(n)))if(!all.has(y)){all.add(y);q.push(y)}}
 if(all.has(t))return n;const nx=new Set();for(const x of all){const m=stpD(x,dpAt(n+1));for(const r in m)nx.add(+r)}cur=nx}return -1}
@@ -383,6 +388,7 @@ if(a===undefined||t===undefined){o.innerHTML='<p class="er">Pick two Digimon fro
 if(a===t){o.innerHTML='<p class="er">Start and target are the same Digimon.</p>';return}
 if(TP.on){tpFusion(a,t,o);return}
 if(N[a][1]===0){o.innerHTML=`<p class="er">${lab(a)} is a Rookie and can\u2019t fuse. Pick a Champion, Ultimate or Mega as the start.</p>`;return}
+if(FILT.only&&FILT.mine.length){spOut(o,spFind({W:[],starts:[spSt(a)],fi:t,maxGoals:5}),[],false);return}
 const F=reach(a,dp0,t,6);
 if(F<0){const src=[];N.forEach((_,s)=>{if(s===a||s===t)return;const f=reach(s,0,t,5);if(f>=0)src.push([s,f])});src.sort((p,q)=>p[1]-q[1]||N[p[0]][0].localeCompare(N[q[0]][0]));
 o.innerHTML=`<p class="er">${lab(a)} can’t reach ${lab(t)} in 6 fusions or fewer, using same-stage fusions and digivolutions of the Rookies they create.</p>`+(src.length?`<p class="mu">Digimon that can reach it (${src.length}):</p><ul>${src.slice(0,60).map(([s,f])=>`<li>${lab(s)} <span class="mu">– ${f} fusion${f===1?"":"s"}</span></li>`).join("")}</ul>`:'<p class="mu">No Digimon can produce it by fusion.</p>')+(LVS?'<p class="mu"><span>Level limits digivolution (Lv 11 Champion, 21 Ultimate, 31 Mega). Partners are assumed to be at the same level as yours.</span></p>':"");return}
@@ -423,8 +429,13 @@ const plCur=()=>PL.s===null?null:PL.st.length?PL.st[PL.st.length-1].r:PL.s;
 function plLoad(){try{return JSON.parse(localStorage.getItem("dw2plans")||"[]")}catch(e){return[]}}
 function plSave(l){try{localStorage.setItem("dw2plans",JSON.stringify(l))}catch(e){}}
 function plSaved(){}
-function plOpts(){const cur=plCur(),q=plFilter.trim().toLowerCase(),rows=[];
-if(pos[cur]!==undefined)K.forEach(b=>{if(N[b][1]!==N[cur][1]||!okP(b))return;const r=res(cur,b);if(r!==null&&r>=0)(USEDP?swR(r,Math.min(DPC,Math.max(plDp(),PDP)+1)):[r]).forEach(r=>{if(!EXCS.has(r))rows.push({t:"f",p:b,r})})});
+/* a start picked from My Digimon (PL.o) brings its own DP and skills */
+function plW(f){const u=USEDP;if(PL.o)USEDP=true;try{return f()}finally{USEDP=u}}
+const plPd=p=>FILT.only&&mineOf(p)?mineOf(p).dp:PDP;
+const plUs=()=>{const u=[],k=PL.o?FILT.mine.indexOf(PL.o):-1;if(k>=0)u.push([k]);PL.st.forEach(s=>{if(s.t==="f"){const a=ownIx(s.p);if(a.length)u.push(a)}});return u};
+function plOpts(){return plW(plOptsI)}
+function plOptsI(){const us=FILT.only?plUs():null,had=us?new Set(us.flat()):null;const cur=plCur(),q=plFilter.trim().toLowerCase(),rows=[];
+if(pos[cur]!==undefined)K.forEach(b=>{if(N[b][1]!==N[cur][1]||!okP(b))return;if(us){const a=ownIx(b);if(a.every(x=>had.has(x))&&!ownFit([...us,a]))return}const r=res(cur,b);if(r!==null&&r>=0)(USEDP?swR(r,Math.min(DPC,Math.max(plDp(),plPd(b))+1)):[r]).forEach(r=>{if(!EXCS.has(r))rows.push({t:"f",p:b,r})})});
 (EV[cur]||[]).forEach(([to,lo,hi])=>{if(!EXCS.has(to))rows.push({t:"e",r:to,lo,hi})});
 return rows.filter(o=>!q||N[o.r][0].toLowerCase().includes(q)||(o.p!==undefined&&N[o.p][0].toLowerCase().includes(q))).sort((a,b)=>a.t===b.t?N[a.r][0].localeCompare(N[b.r][0])||(a.p===undefined?0:N[a.p][0].localeCompare(N[b.p][0])):a.t==="e"?-1:1)}
 const PIC=document.createElement("div");PIC.id="pic";document.body.appendChild(PIC);
@@ -448,7 +459,7 @@ document.addEventListener("mouseout",e=>{if(e.target.closest&&e.target.closest("
 document.addEventListener("click",e=>{const el=e.target.closest("[data-sk]");if(el&&matchMedia("(hover:none)").matches)tipShow(el);else TIP.style.display="none"},true);
 const sks=i=>{const s=((INFO[N[i][0]]||[])[2]||[]).filter(n=>SKL[n]);return s.length?` <span class="mu">(${s.map(S).join(", ")})</span>`:""};
 const plOwn=i=>((INFO[N[i][0]]||[])[2]||[]).filter(n=>SKL[n]),plPart=i=>FILT.only&&mineOf(i)?mineOf(i).sk.filter(n=>SKL[n]):plOwn(i),plStg=i=>Math.min(N[i][1],3);
-function plSim(){const out=[],ever=new Set();let K=new Set(mineOf(PL.s)?mineOf(PL.s).sk.filter(n=>SKL[n]):plOwn(PL.s)),Q=new Set(),x=PL.s;K.forEach(s=>ever.add(s));out.push({K:[...K],Q:[...Q]});
+function plSim(){const out=[],ever=new Set();let K=new Set(PL.o||mineOf(PL.s)?(PL.o||mineOf(PL.s)).sk.filter(n=>SKL[n]):plOwn(PL.s)),Q=new Set(),x=PL.s;K.forEach(s=>ever.add(s));out.push({K:[...K],Q:[...Q]});
 PL.st.forEach(s=>{if(s.t==="f"){const c=new Set([...K,...plOwn(s.r),...plPart(s.p)]);K=new Set();Q=new Set();c.forEach(n=>(skSt(n)<=plStg(s.r)?K:Q).add(n))}
 else{plOwn(s.r).forEach(n=>K.add(n));[...Q].forEach(n=>{if(skSt(n)<=plStg(s.r)){Q.delete(n);K.add(n)}})}
 x=s.r;K.forEach(n=>ever.add(n));Q.forEach(n=>ever.add(n));out.push({K:[...K],Q:[...Q]})});
@@ -457,19 +468,20 @@ const plSt=z=>skL(sk0(z.K),sk0(z.Q));
 let PLG=[];
 function plkDraw(){$("plkc").innerHTML=PLG.map((s,i)=>`<button type="button" class="chip" data-i="${i}" data-sk="${esc(s)}">${esc(s)} ×</button>`).join("")}
 function plkAdd(){const s=SKS.find(x=>x.toLowerCase()===$("plk").value.trim().toLowerCase());if(s&&!PLG.includes(s)&&PLG.length<6)PLG.push(s);$("plk").value="";plkDraw();if(PL.s!==null)plDraw()}
-function plDp(){if(!USEDP)return 0;let d=DP0;PL.st.forEach(s=>{if(s.t==="f")d=Math.min(DPC,Math.max(d,PDP)+1)});return d}
-function plDraw(){const o=$("plo");plSaved();
+function plDp(){if(!USEDP)return 0;let d=PL.o?PL.o.dp:DP0;PL.st.forEach(s=>{if(s.t==="f")d=Math.min(DPC,Math.max(d,plPd(s.p))+1)});return d}
+function plDraw(){plW(plDrawI)}
+function plDrawI(){const o=$("plo");plSaved();
 if(PL.s===null){o.innerHTML='<p class="mu">Choose a start Digimon above.</p>';return}
 const cur=plCur(),sim=plSim();let sg=null,gl="";
 {const gt=$("plt").value.trim(),gi=gt?id(gt):null;
 if(gt&&gi===undefined)gl='<p class="er">Pick a Digimon from the list.</p>';
-else if(PLG.length||gi!==null){const fin=sim[sim.length-1],R=spFind({W:PLG.slice(),starts:[{d:cur,K:fin.K.filter(s=>PLG.includes(s)),Q:fin.Q.filter(s=>PLG.includes(s)),dp:plDp()}],fi:gi,maxGoals:5,cap:250000,noEvo0:!PL.st.length});
+else if(PLG.length||gi!==null){const fin=sim[sim.length-1],R=spFind({W:PLG.slice(),starts:[{d:cur,K:fin.K.filter(s=>PLG.includes(s)),Q:fin.Q.filter(s=>PLG.includes(s)),dp:plDp(),us:plUs()}],fi:gi,maxGoals:5,cap:250000,noEvo0:!PL.st.length});
 if(!R.goals.length)gl='<p class="er">No route to the goal from here.</p>';
 else{sg=[];R.goals.forEach(g=>{const ch=[];for(let c=g;c>=0;c=R.nodes[c].p)ch.unshift(R.nodes[c]);if(ch.length>1)sg.push({st:ch[1].st,left:ch.length-1})});
 gl=sg.length?`<p class="mu">${sg[0].left} step${sg[0].left===1?"":"s"} left</p>`:'<p class="ok">Goal reached</p>';if(!sg.length)sg=null}}}let x=PL.s,steps=`<li>Start: ${lab(PL.s)}${sks(PL.s)}${plSt(sim[0])}</li>`;
 PL.st.forEach((s,k)=>{steps+=s.t==="f"?`<li>${lab(x)} <span class="pls">+</span> ${lab(s.p)}${sks(s.p)} → <span class="ok">${lab(s.r)}</span>${sks(s.r)}${plSt(sim[k+1])}</li>`:`<li>Digivolve ${lab(x)} → <span class="ok">${lab(s.r)}</span>${sks(s.r)}${plSt(sim[k+1])}</li>`;x=s.r});
 const fu=PL.st.filter(s=>s.t==="f").length,opts=PL.st.length?plOpts():plOpts().filter(r=>r.t==="f");
-o.innerHTML=`<p class="mu">${fu} fusion${fu===1?"":"s"} · ${PL.st.length} step${PL.st.length===1?"":"s"} · now at ${plain(cur)}${sks(cur)}</p><ol class="pl">${steps}</ol>
+o.innerHTML=`<p class="mu">${fu} fusion${fu===1?"":"s"} · ${PL.st.length} step${PL.st.length===1?"":"s"} · now at ${plain(cur)}${sks(cur)}${USEDP?` <span class="mu">DP ${plDp()}</span>`:""}</p><ol class="pl">${steps}</ol>
 <p class="mu">Skills unlocked by this route (${sim.ever.length}):</p><div class="sl">${skBy(sk0(sim.ever),n=>n,([n])=>S(n)+(sim.lost.includes(n)?' <span class="mu">lost</span>':sim[sim.length-1].Q.includes(n)?' <span class="mu">queued until '+SK_ST[skSt(n)]+'</span>':""))}</div>
 <div class="pbar"><button type="button" id="plu"${PL.st.length?"":" disabled"}>Undo last step</button><button type="button" id="plc">Clear</button><button type="button" id="pls2"${PL.st.length?"":" disabled"}>Save route</button></div>
 <h2 class="h3">Next step</h2>${gl}<input id="plf" placeholder="Filter by name" value="${plFilter.replace(/"/g,"&quot;")}">
@@ -581,6 +593,7 @@ Object.assign(PT_X,{"Element matchups": "Vantagens de elemento", "Weak to": "Fra
 Object.assign(PT_X,{"Weakness Chart": "Tabela de fraquezas", "Element chart": "Tabela de elementos", "Type chart": "Tabela de tipos", "Rows are the element of the skill. Columns are the element of the Digimon being hit.": "As linhas são o elemento da skill. As colunas são o elemento do Digimon atingido.", "There is no element bonus when the skill or the target has no element.": "Não há bônus de elemento quando a skill ou o alvo não tem elemento.", "Rows are the attacking Digimon's type. Columns are the type of the Digimon being hit.": "As linhas são o tipo do Digimon atacante. As colunas são o tipo do Digimon atingido.", "The type bonus comes from the Digimon, not the skill, and stacks with the element bonus.": "O bônus de tipo vem do Digimon, não da skill, e se acumula com o bônus de elemento.", "Attacker": "Atacante"});Object.assign(ES_X,{"Weakness Chart": "Tabla de debilidades", "Element chart": "Tabla de elementos", "Type chart": "Tabla de tipos", "Rows are the element of the skill. Columns are the element of the Digimon being hit.": "Las filas son el elemento de la habilidad. Las columnas son el elemento del Digimon que recibe el golpe.", "There is no element bonus when the skill or the target has no element.": "No hay ventaja de elemento cuando la habilidad o el objetivo no tiene elemento.", "Rows are the attacking Digimon's type. Columns are the type of the Digimon being hit.": "Las filas son el tipo del Digimon atacante. Las columnas son el tipo del Digimon que recibe el golpe.", "The type bonus comes from the Digimon, not the skill, and stacks with the element bonus.": "La ventaja de tipo viene del Digimon, no de la habilidad, y se acumula con la de elemento.", "Attacker": "Atacante"});Object.assign(ID_X,{"Weakness Chart": "Tabel kelemahan", "Element chart": "Tabel elemen", "Type chart": "Tabel tipe", "Rows are the element of the skill. Columns are the element of the Digimon being hit.": "Baris adalah elemen skill. Kolom adalah elemen Digimon yang diserang.", "There is no element bonus when the skill or the target has no element.": "Tidak ada bonus elemen jika skill atau target tidak memiliki elemen.", "Rows are the attacking Digimon's type. Columns are the type of the Digimon being hit.": "Baris adalah tipe Digimon penyerang. Kolom adalah tipe Digimon yang diserang.", "The type bonus comes from the Digimon, not the skill, and stacks with the element bonus.": "Bonus tipe berasal dari Digimon, bukan skill, dan menumpuk dengan bonus elemen.", "Attacker": "Penyerang"});
 Object.assign(PT_X,{"LadyDevimon digivolves into it at DP 20+. Also a rare wild Digimon in domains. Two Lilithmon make a LadyDevimon.":"LadyDevimon digievolui para ela com DP 20+. Também é um Digimon selvagem raro nos domínios. Duas Lilithmon formam uma LadyDevimon."});Object.assign(ES_X,{"LadyDevimon digivolves into it at DP 20+. Also a rare wild Digimon in domains. Two Lilithmon make a LadyDevimon.":"LadyDevimon digievoluciona en ella con DP 20+. También es un Digimon salvaje raro en los dominios. Dos Lilithmon forman una LadyDevimon."});Object.assign(ID_X,{"LadyDevimon digivolves into it at DP 20+. Also a rare wild Digimon in domains. Two Lilithmon make a LadyDevimon.":"LadyDevimon berevolusi menjadi Lilithmon pada DP 20+. Juga Digimon liar langka di domain. Dua Lilithmon menghasilkan LadyDevimon."});
 Object.assign(PT_X,{"Market": "Mercado", "Currency Rates": "Cotações", "Refresh": "Atualizar", "Live data from the official market board:": "Dados ao vivo do mercado oficial:", "Everything for sale on the game's market board. Buy in the game, in Digital City.": "Tudo o que está à venda no mercado do jogo. Compre no jogo, na Digital City.", "Beetle parts": "Peças do Beetle", "Items": "Itens", "Domains": "Domínios", "Price in": "Preço em", "Any price": "Qualquer preço", "Newest": "Mais recentes", "Cheapest": "Mais baratos", "Most expensive": "Mais caros", "Highest level": "Maior nível", "Show more": "Mostrar mais", "Converter": "Conversor", "The market has no money: players pay with items. This is what each one is worth.": "O mercado não tem dinheiro: os jogadores pagam com itens. Aqui está quanto vale cada um.", "Show values in": "Mostrar valores em", "Value is an estimate from all item sales of the last 14 days, with little weight on odd trades. Sold for is the middle price of direct sales. Cheapest now is the lowest price listed.": "O valor é uma estimativa de todas as vendas de itens dos últimos 14 dias, com pouco peso para trocas fora do normal. Vendido por é o preço mediano das vendas diretas. Mais barato agora é o menor preço anunciado.", "Loading market data…": "Carregando dados do mercado…", "Could not load the market data. Try again in a minute.": "Não foi possível carregar os dados do mercado. Tente de novo em um minuto.", "Updated": "Atualizado", "listings": "anúncios", "each": "cada", "bits fee": "bits de taxa", "No listings match.": "Nenhum anúncio encontrado.", "Item": "Item", "Value": "Valor", "Sold for": "Vendido por", "Cheapest now": "Mais barato agora", "for 1": "por 1", "sales": "vendas", "sale": "venda", "Domain": "Domínio"});Object.assign(ES_X,{"Market": "Mercado", "Currency Rates": "Cotizaciones", "Refresh": "Actualizar", "Live data from the official market board:": "Datos en vivo del mercado oficial:", "Everything for sale on the game's market board. Buy in the game, in Digital City.": "Todo lo que está a la venta en el mercado del juego. Compra en el juego, en Digital City.", "Beetle parts": "Piezas del Beetle", "Items": "Objetos", "Domains": "Dominios", "Price in": "Precio en", "Any price": "Cualquier precio", "Newest": "Más recientes", "Cheapest": "Más baratos", "Most expensive": "Más caros", "Highest level": "Mayor nivel", "Show more": "Mostrar más", "Converter": "Conversor", "The market has no money: players pay with items. This is what each one is worth.": "El mercado no tiene dinero: los jugadores pagan con objetos. Esto es lo que vale cada uno.", "Show values in": "Mostrar valores en", "Value is an estimate from all item sales of the last 14 days, with little weight on odd trades. Sold for is the middle price of direct sales. Cheapest now is the lowest price listed.": "El valor es una estimación de todas las ventas de objetos de los últimos 14 días, con poco peso para intercambios raros. Vendido por es el precio mediano de las ventas directas. Más barato ahora es el menor precio publicado.", "Loading market data…": "Cargando datos del mercado…", "Could not load the market data. Try again in a minute.": "No se pudieron cargar los datos del mercado. Inténtalo de nuevo en un minuto.", "Updated": "Actualizado", "listings": "anuncios", "each": "cada uno", "bits fee": "bits de tarifa", "No listings match.": "Ningún anuncio coincide.", "Item": "Objeto", "Value": "Valor", "Sold for": "Vendido por", "Cheapest now": "Más barato ahora", "for 1": "por 1", "sales": "ventas", "sale": "venta", "Domain": "Dominio"});Object.assign(ID_X,{"Market": "Pasar", "Currency Rates": "Nilai tukar", "Refresh": "Muat ulang", "Live data from the official market board:": "Data langsung dari pasar resmi:", "Everything for sale on the game's market board. Buy in the game, in Digital City.": "Semua yang dijual di pasar game. Beli di dalam game, di Digital City.", "Beetle parts": "Suku cadang Beetle", "Items": "Item", "Domains": "Domain", "Price in": "Harga dalam", "Any price": "Semua harga", "Newest": "Terbaru", "Cheapest": "Termurah", "Most expensive": "Termahal", "Highest level": "Level tertinggi", "Show more": "Tampilkan lagi", "Converter": "Konverter", "The market has no money: players pay with items. This is what each one is worth.": "Pasar tidak memakai uang: pemain membayar dengan item. Inilah nilai masing-masing.", "Show values in": "Tampilkan nilai dalam", "Value is an estimate from all item sales of the last 14 days, with little weight on odd trades. Sold for is the middle price of direct sales. Cheapest now is the lowest price listed.": "Nilai adalah perkiraan dari semua penjualan item 14 hari terakhir, dengan bobot kecil untuk transaksi janggal. Terjual seharga adalah harga tengah penjualan langsung. Termurah sekarang adalah harga terendah yang dipasang.", "Loading market data…": "Memuat data pasar…", "Could not load the market data. Try again in a minute.": "Data pasar tidak dapat dimuat. Coba lagi sebentar lagi.", "Updated": "Diperbarui", "listings": "listing", "each": "per buah", "bits fee": "bits biaya", "No listings match.": "Tidak ada listing yang cocok.", "Item": "Item", "Value": "Nilai", "Sold for": "Terjual seharga", "Cheapest now": "Termurah sekarang", "for 1": "untuk 1", "sales": "penjualan", "sale": "penjualan", "Domain": "Domain"});Object.assign(PT_PH,{"Search name, stat or seller": "Buscar nome, atributo ou vendedor"});Object.assign(ES_PH,{"Search name, stat or seller": "Buscar nombre, atributo o vendedor"});Object.assign(ID_PH,{"Search name, stat or seller": "Cari nama, stat, atau penjual"});Object.assign(PT_X,{"Level": "Nível", "Clear filters": "Limpar filtros", "Quality, stage, type and element only show Digimon.": "Qualidade, estágio, tipo e elemento mostram só Digimon."});Object.assign(PT_PH,{"Min": "Mín", "Max": "Máx"});Object.assign(ES_X,{"Level": "Nivel", "Clear filters": "Quitar filtros", "Quality, stage, type and element only show Digimon.": "Calidad, etapa, tipo y elemento solo muestran Digimon."});Object.assign(ES_PH,{"Min": "Mín", "Max": "Máx"});Object.assign(ID_X,{"Level": "Level", "Clear filters": "Hapus filter", "Quality, stage, type and element only show Digimon.": "Kualitas, tahap, tipe, dan elemen hanya menampilkan Digimon."});Object.assign(ID_PH,{"Min": "Min", "Max": "Maks"});
+Object.assign(PT_X,{"Import from the game": "Importar do jogo", "In the game, open the Digimon window (U), right-click any Digimon and choose Copy all. Then paste it here.": "No jogo, abra a janela de Digimon (U), clique com o botão direito em qualquer Digimon e escolha Copy all. Depois cole aqui.", "Import": "Importar", "Pick from my Digimon": "Escolher dos meus Digimon", "No Digimon found in this text. Use Copy all in the game and paste everything.": "Nenhum Digimon encontrado neste texto. Use Copy all no jogo e cole tudo.", "Digimon imported:": "Digimon importados:", "Routes now use only your Digimon as partners, with their real DP.": "As rotas agora usam só os seus Digimon como parceiros, com o DP real deles.", "Not recognized:": "Não reconhecidos:", "Unknown skills:": "Skills desconhecidas:", "Remove all": "Remover todos"});Object.assign(PT_PH,{"Paste the copied text here": "Cole aqui o texto copiado"});Object.assign(ES_X,{"Import from the game": "Importar del juego", "In the game, open the Digimon window (U), right-click any Digimon and choose Copy all. Then paste it here.": "En el juego, abre la ventana de Digimon (U), haz clic derecho en cualquier Digimon y elige Copy all. Luego pégalo aquí.", "Import": "Importar", "Pick from my Digimon": "Elegir de mis Digimon", "No Digimon found in this text. Use Copy all in the game and paste everything.": "No se encontró ningún Digimon en este texto. Usa Copy all en el juego y pega todo.", "Digimon imported:": "Digimon importados:", "Routes now use only your Digimon as partners, with their real DP.": "Las rutas ahora usan solo tus Digimon como pareja, con su DP real.", "Not recognized:": "No reconocidos:", "Unknown skills:": "Habilidades desconocidas:", "Remove all": "Quitar todos"});Object.assign(ES_PH,{"Paste the copied text here": "Pega aquí el texto copiado"});Object.assign(ID_X,{"Import from the game": "Impor dari game", "In the game, open the Digimon window (U), right-click any Digimon and choose Copy all. Then paste it here.": "Di game, buka jendela Digimon (U), klik kanan Digimon mana pun dan pilih Copy all. Lalu tempel di sini.", "Import": "Impor", "Pick from my Digimon": "Pilih dari Digimon saya", "No Digimon found in this text. Use Copy all in the game and paste everything.": "Tidak ada Digimon di teks ini. Gunakan Copy all di game lalu tempel semuanya.", "Digimon imported:": "Digimon diimpor:", "Routes now use only your Digimon as partners, with their real DP.": "Rute kini hanya memakai Digimon milikmu sebagai pasangan, dengan DP aslinya.", "Not recognized:": "Tidak dikenali:", "Unknown skills:": "Skill tidak dikenal:", "Remove all": "Hapus semua"});Object.assign(ID_PH,{"Paste the copied text here": "Tempel teks yang disalin di sini"});
 const OR=new WeakMap();
 function trs(s){const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),c=m[2];if(!c)return null;let r=DX[c];
 if(r===undefined)for(const[re,fn]of DRE){const x=c.match(re);if(x){const v=fn(x);if(v!==null){r=v;break}}}
@@ -612,45 +625,55 @@ if(!spW.includes(s)){if(spW.length>=6){o.innerHTML='<p class="er">Up to 6 skills
 $("spk").value="";o.innerHTML="";spChips()}
 const ownN=d=>((INFO[N[d][0]]||[])[2]||[]).filter(s=>SKL[s]);
 const mineOf=p=>FILT.mine.find(e=>e.i===p);
+/* the copy a calculator starts from: the one whose Max Lv and DP were filled in, else the first of its species */
+const mineSt=d=>FILT.mine.find(e=>e.i===d&&(STI.dp===null||e.dp===STI.dp)&&(!STI.lv||!e.ml||e.ml===STI.lv))||mineOf(d);
+/* can every step get its own copy? sets = for each step, the owned entries that could fill it */
+function ownFit(sets){const at=new Map(),go=(k,no)=>{for(const e of sets[k]){if(no.has(e))continue;no.add(e);if(!at.has(e)||go(at.get(e),no)){at.set(e,k);return true}}return false};return sets.every((_,k)=>go(k,new Set()))}
+const ownIx=p=>{const a=[];FILT.mine.forEach((e,k)=>{if(e.i===p)a.push(k)});return a};
 function spFind(o){const W=o.W,wi={};W.forEach((s,i)=>wi[s]=i);const ALL=(1<<W.length)-1;
 const bits=a=>{let m=0;a.forEach(s=>{if(s in wi)m|=1<<wi[s]});return m};
 const own=d=>bits(ownN(d)),NI=bits([...NOINH]),sm=[0,1,2,3].map(st=>{let m=0;W.forEach((s,i)=>{if(skSt(s)<=st)m|=1<<i});return m});
 const stg=d=>Math.min(N[d][1],3),nodes=[],seen=new Set(),fi=o.fi==null?null:o.fi;
-const push=(d,K,Q,p,st,g,dp,kn,lv)=>{lv=lv||0;const k=(((d*22+dp)*100+lv)*64+K)*64+Q;if(seen.has(k))return;seen.add(k);nodes.push({d,K,Q,p,st,g,dp,kn,lv})};
-o.starts.forEach(s=>push(s.d,bits(s.K),bits(s.Q||[]),-1,null,0,s.dp,s.K,s.lv));
+/* No digivolution needs more than Lv 31, so owned partners above it share one entry; lx marks a level that is a minimum ("36+"). */
+const uses=new Map(),push=(d,K,Q,p,st,g,dp,kn,lv,us,lx)=>{lv=lv||0;const k=(((d*22+dp)*100+(FILT.only?Math.min(lv,EVL[3]):lv))*64+K)*64+Q;
+if(FILT.only){us=us||[];const u=us.map(s=>s.join(".")).sort().join("|"),l=uses.get(k);if(l){if(l.length>=4||l.includes(u))return;l.push(u)}else uses.set(k,[u])}else{if(seen.has(k))return;seen.add(k)}
+nodes.push({d,K,Q,p,st,g,dp,kn,lv,us,lx})};
+o.starts.forEach(s=>push(s.d,bits(s.K),bits(s.Q||[]),-1,null,0,s.dp,s.K,s.lv,s.us||(s.e>=0?[[s.e]]:[])));
 const goals=[],gs=new Set();let best=1e9;const maxG=o.maxGoals||3;
 for(let h=0;h<nodes.length&&nodes.length<(o.cap||500000);h++){const n=nodes[h];if(n.g>best)break;
 if((n.K|n.Q)===ALL&&(fi!==null?n.d===fi:(ALL>0&&n.Q===0))){const ch=[];for(let c=h;c>=0;c=nodes[c].p)ch.push(nodes[c].d);const k=ch.join();if(!gs.has(k)){gs.add(k);goals.push(h);best=Math.min(best,n.g+1);if(goals.length>=maxG)break}continue}
-(o.noEvo0&&n.g===0?[]:(EV[n.d]||[])).forEach(([e,lo,hi])=>{if(EXCS.has(e)||(USEDP&&(n.dp<lo||n.dp>hi))||(n.lv&&n.lv<EVL[Math.min(N[e][1],3)]))return;const K=n.K|own(e),Q=n.Q,u=Q&sm[stg(e)];push(e,K|u,Q&~u,h,{e:1,x:n.d,y:e},n.g+1,n.dp,undefined,n.lv)});
-if(N[n.d][1]>=1&&N[n.d][1]<=3){const m=stp(n.d);for(const r in m){const gr=new Map();
-m[r].forEach(p=>{if(!okP(p))return;(FILT.only?FILT.mine.filter(e=>e.i===p):[{sk:null}]).forEach(e=>{const pb=bits(e.sk||ownN(p)),pd=USEDP?(e.sk?e.dp:PDP):0,k=pb*32+pd;let g=gr.get(k);if(!g)gr.set(k,g={pb,pd,ps:[]});if(!g.ps.includes(p))g.ps.push(p)})});
-gr.forEach(g=>{const nd=USEDP?Math.min(DPC,Math.max(n.dp,g.pd)+1):0;(USEDP?swR(r,nd):[+r]).forEach(rr=>{if(EXCS.has(rr))return;const c=own(rr)|(n.K&~NI)|(g.pb&~NI);push(rr,c&sm[stg(rr)],c&~sm[stg(rr)],h,{x:n.d,ps:g.ps,r:rr,pb:g.pb},n.g+1,nd,undefined,n.lv?chLv(n.lv,n.lv):0)})})}}}
+(o.noEvo0&&n.g===0?[]:(EV[n.d]||[])).forEach(([e,lo,hi])=>{if(EXCS.has(e)||(USEDP&&(n.dp<lo||n.dp>hi))||(n.lv&&n.lv<EVL[Math.min(N[e][1],3)]))return;const K=n.K|own(e),Q=n.Q,u=Q&sm[stg(e)];push(e,K|u,Q&~u,h,{e:1,x:n.d,y:e},n.g+1,n.dp,undefined,n.lv,n.us,n.lx)});
+if(N[n.d][1]>=1&&N[n.d][1]<=3){const m=stp(n.d),used=new Set(FILT.only?n.us.flat():[]);for(const r in m){const gr=new Map();
+m[r].forEach(p=>{if(!okP(p))return;(FILT.only?ownIx(p):[-1]).forEach(x=>{if(used.has(x)&&!ownFit([...n.us,[x]]))return;const e=x<0?{sk:null}:FILT.mine[x],pb=bits(e.sk||ownN(p)),pd=USEDP?(e.sk?e.dp:PDP):0,pl=n.lv?e.ml||n.lv:0,k=(pb*32+pd)*100+(n.lv>=EVL[3]?EVL[3]:Math.min(pl,EVL[3]));let g=gr.get(k);if(!g)gr.set(k,g={pb,pd,pl,ps:[],es:[]});else if(g.pl!==pl){g.pl=Math.min(g.pl,pl);g.lx=1}if(!g.ps.includes(p))g.ps.push(p);g.es.push(x)})});
+gr.forEach(g=>{const nd=USEDP?Math.min(DPC,Math.max(n.dp,g.pd)+1):0;(USEDP?swR(r,nd):[+r]).forEach(rr=>{if(EXCS.has(rr))return;const c=own(rr)|(n.K&~NI)|(g.pb&~NI);push(rr,c&sm[stg(rr)],c&~sm[stg(rr)],h,{x:n.d,ps:g.ps,r:rr,pb:g.pb,es:g.es,pd:g.pd,pl:g.pl,lx:g.lx},n.g+1,nd,undefined,n.lv?chLv(n.lv,g.pl):0,FILT.only?[...n.us,g.es]:undefined,n.lx||g.lx)})})}}}
 return{nodes,goals,W,wi}}
+const spSt=d=>{const e=mineSt(d);return{d,K:e?e.sk:ownN(d),dp:USEDP?(STI.dp!==null?STI.dp:e?e.dp:DP0):0,lv:LVS,e:e?FILT.mine.indexOf(e):-1}};
 function spRouteI(){const o=$("sko");if(!spW.length){o.innerHTML='<p class="er">Add at least one skill.</p>';return}
 const s0=$("sps").value.trim(),f0=$("spf").value.trim(),d0=s0?id(s0):null,fi=f0?id(f0):null;
 if((s0&&d0===undefined)||(f0&&fi===undefined)){o.innerHTML='<p class="er">Pick a Digimon from the list.</p>';return}
 let starts;
-if(d0!==null){const e=mineOf(d0);starts=[{d:d0,K:e?e.sk:ownN(d0),dp:USEDP?(e?e.dp:DP0):0,lv:LVS}]}
-else if(FILT.only&&FILT.mine.length)starts=FILT.mine.map(e=>({d:e.i,K:e.sk,dp:USEDP?e.dp:0,lv:LVS}));
+if(d0!==null)starts=[spSt(d0)];
+else if(FILT.only&&FILT.mine.length)starts=FILT.mine.map((e,k)=>({d:e.i,K:e.sk,dp:USEDP?e.dp:0,lv:LVS?e.ml||LVS:0,e:k}));
 else starts=N.map((_,i)=>i).filter(i=>N[i][1]===0&&!EXCS.has(i)).map(d=>({d,K:ownN(d),dp:USEDP?DP0:0,lv:LVS}));
 if(TP.on){tpSkill(starts,fi,o);return}
-const R=spFind({W:spW.slice(),starts,fi,maxGoals:3}),{nodes,goals,wi}=R;
+spOut(o,spFind({W:spW.slice(),starts,fi,maxGoals:3}),spW,true)}
+function spOut(o,R,spW,bar){const{nodes,goals,wi}=R;
 if(!goals.length){o.innerHTML='<p class="er">No route found.</p>';return}
 const stg=d=>Math.min(N[d][1],3),nm=m=>spW.filter((s,i)=>m>>i&1);
-const exO=d=>ownN(d).filter(s=>!(s in wi)),exP=p=>(FILT.only&&mineOf(p)?mineOf(p).sk:ownN(p)).filter(s=>!(s in wi));
+const exO=d=>ownN(d).filter(s=>!(s in wi)),exP=(p,es)=>(FILT.only&&mineOf(p)?FILT.mine[(es||[]).find(x=>FILT.mine[x]&&FILT.mine[x].i===p)]||mineOf(p):{sk:ownN(p)}).sk.filter(s=>!(s in wi));
 const stl=(n,X)=>{const k=nm(n.K),q=spW.map((s,i)=>(n.Q>>i&1)?s:null).filter(Boolean),xk=[...X.K],xq=[...X.Q];
 return skL(sk0(k).concat(xk.map(s=>[s,1])),sk0(q).concat(xq.map(s=>[s,1])))};
-o.innerHTML='<div id="sorts">'+goals.map((g,ri)=>{const ch=[];for(let c=g;c>=0;c=nodes[c].p)ch.unshift(nodes[c]);
+o.innerHTML=(bar?'<div id="sorts">':'<div class="sorts">')+goals.map((g,ri)=>{const ch=[];for(let c=g;c>=0;c=nodes[c].p)ch.unshift(nodes[c]);
 const X={K:new Set(),Q:new Set()};
 const row=(k,v)=>`<span class="k">${k}</span><div class="v">${v}</div>`;
 const li=ch.map((n,k)=>{let t,pt="";if(!n.st){t=row("Start with",chp(n.d,1));n.kn.filter(s=>!(s in wi)).forEach(s=>X.K.add(s))}
 else if(n.st.e){t=row("Digivolve",chp(n.st.x,1)+'<span class="ar">→</span>'+chp(n.st.y,1));exO(n.d).forEach(s=>X.K.add(s));[...X.Q].forEach(s=>{if(skSt(s)<=stg(n.d)){X.Q.delete(s);X.K.add(s)}})}
 else{const old=[...X.K];X.K.clear();X.Q.clear();const c=new Set([...old,...exO(n.d)]);c.forEach(s=>(skSt(s)<=stg(n.d)?X.K:X.Q).add(s));
-const ps=n.st.ps,pe=ps.slice(0,6).map(p=>[N[p][0],exP(p)]).filter(x=>x[1].length);
+const ps=n.st.ps,pe=ps.slice(0,6).map(p=>[N[p][0],exP(p,n.st.es)]).filter(x=>x[1].length);
 if(pe.length)pt=`<div class="mu sl"><span>Partner skills:</span> ${pe.map(([a,b])=>esc(a)+" ("+b.map(S).join(", ")+")").join(" · ")}</div>`;
-const sh=`<span class="chs">${sti(L[N[ps[0]][1]])}${ps.slice(0,6).map(p=>chp(p,0)).join('<span class="mu or">or</span>')}${ps.length>6?`<span class="mu">+${ps.length-6}</span>`:""}</span>`;t=row("Fuse",chp(n.st.x,1))+row("with",sh)+row("Result",chp(n.st.r,1)+(n.st.pb?` <span class="mu">gives</span> ${nm(n.st.pb).map(S).join(", ")}`:""))}
-return`<li><div class="stp">${t}${(LVS?`<span class="mu sl"><span>Max Lv</span> ${n.lv}</span> `:"")+(USEDP?`<span class="mu sl">DP ${n.dp}</span>`:"")}${stl(n,X)}${pt}</div></li>`}).join("");
-return`<p><b>Route ${ri+1}</b> <span class="mu">· ${ch.length-1} step${ch.length-1===1?"":"s"}</span></p><ul>${li}</ul>`}).join("")+'</div><div class="pbar"><button type="button" data-a="sv">Save route</button><button type="button" data-a="cp">Copy text</button><button type="button" data-a="sh">Share code</button></div><div id="spmsg" class="mu sl"></div>'}
+const sh=`<span class="chs">${sti(L[N[ps[0]][1]])}${ps.slice(0,6).map(p=>chp(p,0)).join('<span class="mu or">or</span>')}${ps.length>6?`<span class="mu">+${ps.length-6}</span>`:""}</span>`;t=row("Fuse",chp(n.st.x,1))+row("with",sh+(FILT.only&&n.st.pl?` <span class="mu"><span>Max Lv</span> ${n.st.pl}${n.st.lx?"+":""}</span>`:"")+(FILT.only&&USEDP?` <span class="mu">DP ${n.st.pd}</span>`:""))+row("Result",chp(n.st.r,1)+(n.st.pb?` <span class="mu">gives</span> ${nm(n.st.pb).map(S).join(", ")}`:""))}
+return`<li><div class="stp">${t}${(LVS?`<span class="mu sl"><span>Max Lv</span> ${n.lv}${n.lx?"+":""}</span> `:"")+(USEDP?`<span class="mu sl">DP ${n.dp}</span>`:"")}${stl(n,X)}${pt}</div></li>`}).join("");
+return`<p><b>Route ${ri+1}</b> <span class="mu">· ${ch.length-1} step${ch.length-1===1?"":"s"}</span></p><ul>${li}</ul>`}).join("")+'</div>'+(bar?'<div class="pbar"><button type="button" data-a="sv">Save route</button><button type="button" data-a="cp">Copy text</button><button type="button" data-a="sh">Share code</button></div><div id="spmsg" class="mu sl"></div>':"")}
 /* save / share skill routes */
 const spCfg=()=>({k:spW.slice(),s:$("sps").value.trim(),f:$("spf").value.trim(),d:USEDP?1:0,p:DP0,q:PDP});
 function setDp(u,p,q){USEDP=u;DP0=p;PDP=q;$("dp0").value=p;$("dpp").value=q;document.querySelectorAll("#dpm button").forEach(x=>x.classList.toggle("on",(x.dataset.v==="1")===u));$("dpo").hidden=!u}
@@ -675,9 +698,33 @@ $("dpm").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.qu
 
 let mySt=[];
 function fiCount(){const n=FILT.exc.length+FILT.mine.length+(FILT.only?1:0)+(USEDP?1:0)+(ALW.slice(1,4).some(v=>!v)?1:0);$("rfc").textContent=n?"("+n+")":""}
-function fiDraw(){fiCount();$("exc").innerHTML=FILT.exc.map(i=>`<button type="button" class="chip" data-x="${i}">${esc(N[i][0])} ×</button>`).join("");
+const myLbl=e=>N[e.i][0]+(e.ml?` · Lv ${e.lv?e.lv+"/":""}${e.ml}`:"")+` · DP ${e.dp}`;
+function myPick(){["pmy","rmy","smy","cmy"].forEach(s=>{const el=$(s),l=FILT.mine.map((e,k)=>[e,k]).filter(([e])=>s==="smy"||pos[e.i]!==undefined).sort((a,b)=>N[a[0].i][0].localeCompare(N[b[0].i][0])||(b[0].ml||0)-(a[0].ml||0));
+el.closest(".myp").hidden=!l.length;el.innerHTML='<option value="">Pick from my Digimon</option>'+l.map(([e,k])=>`<option value="${k}">${esc(myLbl(e))}</option>`).join("")})}
+[["rmy","ra","ral","rad"],["smy","sps","spl","spd"],["cmy","chs0","chl","chd"]].forEach(([s,n,l,d])=>{$(s).onchange=()=>{const e=FILT.mine[$(s).value];if(!e)return;$(n).value=N[e.i][0];$(l).value=e.ml||(s==="cmy"?13:"");$(d).value=e.dp;$(s).value="";if(s!=="cmy")dpRe()}});
+$("pmy").onchange=()=>{const e=FILT.mine[$("pmy").value];if(!e)return;$("ps").value=N[e.i][0];PL={s:e.i,o:e,st:[]};plFilter="";plDraw();$("pmy").value=""};
+/* The game's "Copy all" text: one block per Digimon, "Key: value" lines starting with Name. */
+const mgK=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,"");
+const MG_SK={blueblaster:"Pyro Blaster",safetysphere:"Safety Spell",destabilizerray:"Destablizer Ray",reinitialize:"Re-Initilize"};
+function mgSp(n,ty,st){n=n.trim();const c=/^m-tyrannomon$/i.test(n)?["MasterTyrannomon","MetalTyrannomon"]:[Object.keys(MK_AL).filter(k=>mgK(k)===mgK(n)).map(k=>MK_AL[k])[0]||n];
+const l=c.map(x=>N.findIndex(m=>mgK(m[0])===mgK(x))).filter(i=>i>=0);if(l.length<2)return l[0];
+return l.find(i=>(!ty||N[i][2].toLowerCase()===ty.toLowerCase())&&(!st||L[N[i][1]].toLowerCase()===st.toLowerCase()))}
+function mgParse(txt){const recs=[];let c=null;String(txt).split(/\r?\n/).forEach(ln=>{const m=ln.match(/^\s*([A-Za-z][A-Za-z ]*?)\s*:\s*(.*?)\s*$/);if(!m)return;const k=m[1].toLowerCase();if(k==="name"){if(recs.length>=2000){c=null;return}recs.push(c={})}if(c)c[k]=m[2]});
+const add=[],bad=new Set(),bs=new Set(),num=(v,lo,hi)=>{const m=/\d+/.exec(v||"");return m?Math.max(lo,Math.min(hi,+m[0])):undefined};
+recs.forEach(x=>{const n=x.species||x.name,i=mgSp(n,x.type,x.stage);if(i===undefined){bad.add(n);return}
+const sk=[];(x.skills||"").split(/,(?![^()]*\))/).map(s=>s.replace(/\(\s*\d+\s*MP\s*\)/i,"").trim()).filter(s=>s&&s!=="-").forEach(s=>{const f=MG_SK[mgK(s)]||s,h=SKS.find(y=>mgK(y)===mgK(f));if(!h)bs.add(s);else if(!sk.includes(h))sk.push(h)});
+add.push({i,dp:num(x.dp,0,DPC)||0,sk,lv:num(x.level,1,99),ml:num(x["max level"],1,99),q:num(x.quality,0,110),g:1})});return{add,bad:[...bad],bs:[...bs]}}
+/* put pasted text in at once: the browser is slow with thousands of lines */
+$("mgt").addEventListener("paste",e=>{const x=e.clipboardData&&e.clipboardData.getData("text/plain");if(!x)return;e.preventDefault();const a=$("mgt"),b4=a.value.slice(0,a.selectionStart);a.setRangeText((b4&&!b4.endsWith("\n")?"\n":"")+x+"\n",a.selectionStart,a.selectionEnd,"end")});
+$("mgo").onclick=()=>{const o=$("mgm"),{add,bad,bs}=mgParse($("mgt").value);
+if(!add.length&&!bad.length){o.innerHTML='<p class="er">No Digimon found in this text. Use Copy all in the game and paste everything.</p>';return}
+/* Copy all is everything you have, so it replaces the last import. A single Digimon (Copy stats) is added. */
+if(add.length){if(add.length>1)FILT.mine=FILT.mine.filter(e=>!e.g);FILT.mine.push(...add);FILT.only=true;setDp(true,DP0,PDP);$("mgt").value="";$("mgd").open=false}
+o.innerHTML=(add.length?`<p class="ok"><span>Digimon imported:</span> ${add.length}</p><p>Routes now use only your Digimon as partners, with their real DP.</p>`:"")+(bad.length?`<p class="er"><span>Not recognized:</span> ${esc(bad.slice(0,20).join(", "))}</p>`:"")+(bs.length?`<p class="er"><span>Unknown skills:</span> ${esc(bs.slice(0,20).join(", "))}</p>`:"");
+fiRe()};
+function fiDraw(){fiCount();myPick();$("exc").innerHTML=FILT.exc.map(i=>`<button type="button" class="chip" data-x="${i}">${esc(N[i][0])} ×</button>`).join("");
 $("myc").innerHTML=mySt.map((s,k)=>`<button type="button" class="chip" data-k="${k}" data-sk="${esc(s)}">${esc(s)} ×</button>`).join("");
-$("myl").innerHTML=FILT.mine.length?`<ul>${FILT.mine.map((e,k)=>`<li>${lab(e.i)} <span class="mu">DP ${e.dp}</span> ${e.sk.length?'<span class="mu">(</span>'+e.sk.map(S).join(", ")+'<span class="mu">)</span>':""} <button type="button" data-r="${k}">Remove</button></li>`).join("")}</ul>`:"";
+$("myl").innerHTML=FILT.mine.length?`<ul>${FILT.mine.map((e,k)=>`<li>${lab(e.i)} <span class="mu">${e.ml?`Lv ${e.lv?e.lv+"/":""}${e.ml} · `:""}DP ${e.dp}</span>${e.q>=0?` ${qBars(e.q)} <span class="mu">${e.q}</span>`:""} ${e.sk.length?'<span class="mu">(</span>'+e.sk.map(S).join(", ")+'<span class="mu">)</span>':""} <button type="button" data-r="${k}">Remove</button></li>`).join("")}</ul><button type="button" id="mycl">Remove all</button>`:"";
 document.querySelectorAll("#onl button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="1")===FILT.only))}
 function fiRe(){fiSave();fiDraw();dpRe();if(PL.s!==null)plDraw()}
 function exAdd(){const i=id($("exi").value);if(i===undefined)return;if(!FILT.exc.includes(i))FILT.exc.push(i);$("exi").value="";fiRe()}
@@ -687,7 +734,7 @@ $("exc").onclick=e=>{const b=e.target.closest("button");if(!b)return;FILT.exc=FI
 $("myc").onclick=e=>{const b=e.target.closest("button");if(!b)return;mySt.splice(+b.dataset.k,1);fiDraw()};
 $("mya").onclick=()=>{const i=id($("myn").value);if(i===undefined){$("mye").textContent="Pick a Digimon from the list.";return}$("mye").textContent="";
 const dp=Math.max(0,Math.min(DPC,Math.floor(+$("myd").value)||0));FILT.mine.push({i,dp,sk:mySt.length?mySt.slice():ownN(i)});mySt=[];$("myn").value="";$("myd").value=0;fiRe()};
-$("myl").onclick=e=>{const b=e.target.closest("button[data-r]");if(!b)return;FILT.mine.splice(+b.dataset.r,1);fiRe()};
+$("myl").onclick=e=>{const c=e.target.closest("#mycl");if(c){if(!c.dataset.s){c.dataset.s=1;c.textContent=tpT("Remove all")+"?";return}FILT.mine=[];$("mgm").innerHTML="";fiRe();return}const b=e.target.closest("button[data-r]");if(!b)return;FILT.mine.splice(+b.dataset.r,1);fiRe()};
 $("onl").onclick=e=>{const b=e.target.closest("button");if(!b)return;FILT.only=b.dataset.v==="1";fiRe()};
 ACP.spk=spAdd;$("spa").onclick=spAdd;enter(["spk"],spAdd);$("spg").onclick=spRoute;
 $("spc").onclick=e=>{const b=e.target.closest("button");if(!b)return;spW.splice(+b.dataset.i,1);spChips()};
@@ -881,5 +928,5 @@ const l=svLoad();l.push({name:N[n.d][0]+" · "+new Date().toLocaleDateString(),s
 function plToSv(P){const sv0=PL;let sim=[];try{PL=P;sim=plSim()}catch(e){}PL=sv0;const st=[{part:-1,act:"Start",a:N[P.s][0],b:"",r:"",sk:sim[0]?sim[0].K:[],q:sim[0]?sim[0].Q:[]}];let x=P.s;P.st.forEach((q,i)=>{const z=sim[i+1]||{K:[],Q:[]};st.push(q.t==="f"?{part:-1,act:"Fuse",a:N[x][0],b:N[q.p][0],r:N[q.r][0],sk:z.K,q:z.Q}:{part:-1,act:"Digivolve",a:N[x][0],b:"",r:N[q.r][0],sk:z.K,q:z.Q});x=q.r});
 const l=svLoad();l.push({name:N[P.s][0]+" → "+N[x][0]+" · "+new Date().toLocaleDateString(),steps:st,done:st.map(()=>false),sk:[]});svStore(l)}
 (()=>{const old=plLoad();if(!old.length)return;try{old.forEach(r=>{if(r&&N[r.s]&&Array.isArray(r.st)&&r.st.every(q=>N[q.r]!==undefined&&(q.t!=="f"||N[q.p]!==undefined)))plToSv(r)});localStorage.removeItem("dw2plans")}catch(e){}})();
-fiDraw();plkDraw();spSavedDraw();spFromHash();
+if(FILT.only&&FILT.mine.some(e=>e.g))setDp(true,DP0,PDP);fiDraw();plkDraw();spSavedDraw();spFromHash();
 </script></body></html>
